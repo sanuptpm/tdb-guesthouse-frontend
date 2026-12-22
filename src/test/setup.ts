@@ -6,7 +6,7 @@ import '@testing-library/jest-dom/vitest'
 beforeEach(async () => {
   localStorage.clear()
   document.documentElement.lang = 'en'
-  const { configureApi, resetDb } = await import('../api')
+  const { configureApi, resetDb } = await import('@/api')
   resetDb()
   configureApi({ failureRate: 0, minDelayMs: 0, maxDelayMs: 0 })
 })

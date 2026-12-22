@@ -1,4 +1,4 @@
-import { addDays } from './time'
+import { addDays } from '@/shared/lib/time'
 import type { Announcement, GuestHouseInfo, LocalizedText, RoomFacilities } from './types'
 
 /**

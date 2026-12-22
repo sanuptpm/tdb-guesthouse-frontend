@@ -1,6 +1,6 @@
 import type { Db } from './db'
 import { createAnnouncements, GUEST_HOUSE_INFO } from './content'
-import { addDays, toIstDate, toIstTime, upcomingNights } from './time'
+import { addDays, toIstDate, toIstTime, upcomingNights } from '@/shared/lib/time'
 import type { Booking, GuestHouse, RoomType } from './types'
 
 export const SEED_NIGHTS = 7
