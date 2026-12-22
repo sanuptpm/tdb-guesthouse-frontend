@@ -24,7 +24,7 @@ export function RoomList({ rooms, selectedRoomTypeId, onSelect, now }: RoomListP
           <label
             key={room.id}
             htmlFor={inputId}
-            className={`flex items-start gap-3 rounded border p-3 ${
+            className={`flex items-start gap-3 rounded border p-3 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-900 ${
               disabled ? 'cursor-not-allowed bg-gray-100 text-gray-600' : 'cursor-pointer hover:border-orange-600'
             } ${selectedRoomTypeId === room.id ? 'border-orange-600 ring-1 ring-orange-600' : 'border-gray-300'}`}
           >

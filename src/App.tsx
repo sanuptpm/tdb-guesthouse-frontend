@@ -12,6 +12,17 @@ function App() {
   useLanguageEffects()
   return (
     <div className="min-h-screen bg-orange-50 text-gray-900">
+      {/* First thing a keyboard user reaches: skips the header and menu. */}
+      <a
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault() // focus without adding a history entry
+          document.getElementById('main')?.focus()
+        }}
+        className="sr-only rounded bg-white px-3 py-2 font-semibold text-orange-900 focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10"
+      >
+        {t.skipToContent}
+      </a>
       <header className="bg-orange-800 p-4 text-white">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">{t.appTitle}</h1>
@@ -32,7 +43,7 @@ function App() {
           </ul>
         </nav>
       </header>
-      <main className="mx-auto max-w-3xl p-4">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-3xl p-4">
         <Routes>
           <Route path="/" element={<RoomSearch />} />
           <Route path="/bookings" element={<MyBookings />} />
