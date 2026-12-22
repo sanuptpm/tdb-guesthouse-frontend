@@ -1,6 +1,8 @@
 import { useLocalized, useT } from '@/shared/i18n'
 import { errorMessage, formatClockTime } from '@/shared/lib/format'
+import { LoadingPlaceholder } from '@/shared/ui/Skeleton'
 import { useGetGuestHouseInfoQuery } from '../api'
+import { GuestHouseInfoSkeleton } from './InfoSkeletons'
 
 interface GuestHouseInfoPanelProps {
   guestHouseId: string
@@ -38,9 +40,9 @@ export function GuestHouseInfoPanel({ guestHouseId, guestHouseName }: GuestHouse
             </button>
           </p>
         ) : !data ? (
-          <p className="text-sm text-stone-600">
-            {t('loadingInfo')}
-          </p>
+          <LoadingPlaceholder label={t('loadingInfo')} announce={false}>
+            <GuestHouseInfoSkeleton />
+          </LoadingPlaceholder>
         ) : (
           <div className="space-y-4 text-sm">
             <p>{localized(data.about)}</p>

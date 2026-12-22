@@ -53,7 +53,9 @@ describe('MyBookings', () => {
     await user.clear(screen.getByLabelText('Phone number'))
     await lookUp(user, '9123456789')
     expect(screen.queryAllByRole('article')).toHaveLength(0)
-    expect(screen.getByText('Loading bookings…')).toBeInTheDocument()
+    // A skeleton holds the space; screen readers hear only the loading message.
+    expect(screen.getByRole('status')).toHaveTextContent('Loading bookings…')
+    expect(screen.getByRole('status').querySelector('[aria-hidden="true"]')?.children.length).toBeGreaterThan(0)
   })
 
   it('pages through bookings and can cancel one on a later page', async () => {

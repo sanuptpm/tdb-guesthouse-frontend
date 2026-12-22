@@ -2,9 +2,10 @@ import { Suspense } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLanguageEffects, useT } from '@/shared/i18n'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary'
-import { Spinner } from '@/shared/ui/Spinner'
+import { LoadingPlaceholder } from '@/shared/ui/Skeleton'
 import { PageErrorFallback } from './errors/PageErrorFallback'
 import { AppHeader } from './layout/AppHeader'
+import { PageSkeleton } from './layout/PageSkeleton'
 import { AppRoutes } from './routes'
 
 /** The app shell: header, and the current page inside the main landmark. */
@@ -20,7 +21,13 @@ function App() {
             stays usable, and going to another page clears the error. */}
         <ErrorBoundary name="page" fallback={PageErrorFallback} resetKeys={[pathname]}>
           {/* Pages are loaded on demand; this shows while a page's code downloads. */}
-          <Suspense fallback={<Spinner label={t('loadingPage')} />}>
+          <Suspense
+            fallback={
+              <LoadingPlaceholder label={t('loadingPage')}>
+                <PageSkeleton />
+              </LoadingPlaceholder>
+            }
+          >
             <AppRoutes />
           </Suspense>
         </ErrorBoundary>

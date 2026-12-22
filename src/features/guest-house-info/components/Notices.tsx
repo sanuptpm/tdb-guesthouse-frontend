@@ -5,6 +5,8 @@ import { useState } from 'react'
 import { useFocusAfterPageChange } from '@/shared/lib/useFocusAfterPageChange'
 import { useShownPage } from '@/shared/lib/useShownPage'
 import { Pagination } from '@/shared/ui/Pagination'
+import { LoadingPlaceholder } from '@/shared/ui/Skeleton'
+import { NoticesSkeleton } from './InfoSkeletons'
 import { NOTICES_PAGE_SIZE, useGetAnnouncementsQuery } from '../api'
 
 interface NoticesProps {
@@ -46,7 +48,10 @@ export function Notices({ guestHouseId, guestHouses }: NoticesProps) {
           </button>
         </p>
       ) : !shown ? (
-        <p className="text-sm text-stone-600">{t('loadingNotices')}</p>
+        // Loads quietly (not announced): the devotee didn't ask for notices.
+        <LoadingPlaceholder label={t('loadingNotices')} announce={false}>
+          <NoticesSkeleton />
+        </LoadingPlaceholder>
       ) : shown.total === 0 ? (
         <p className="text-sm text-stone-600">{t('noNotices')}</p>
       ) : (
