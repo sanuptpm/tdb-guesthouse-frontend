@@ -1,9 +1,10 @@
 import '@testing-library/jest-dom/vitest'
-import { configureApi, resetDb } from '../api'
 
 // Every test starts with fresh seed data and a fast, reliable "network".
 // Tests that need failures or delays opt in with configureApi().
-beforeEach(() => {
+// The API is imported lazily so a test file's vi.mock() of it still applies.
+beforeEach(async () => {
+  const { configureApi, resetDb } = await import('../api')
   resetDb()
   configureApi({ failureRate: 0, minDelayMs: 0, maxDelayMs: 0 })
 })
