@@ -1,7 +1,7 @@
 import { apiConfig } from './config'
 import { db } from './db'
 import { isCheckInPassed } from './time'
-import { ApiError, type Booking, type BookingRequest, type GuestHouse, type RoomType } from './types'
+import { ApiError, type Booking, type BookingRequest, type BookingSummary, type GuestHouse, type RoomType } from './types'
 import { isValidName, isValidPhone, normalizePhone } from '../lib/validation'
 
 function randomDelayMs(): number {
@@ -127,12 +127,26 @@ export function createBooking(request: BookingRequest): Promise<Booking> {
   }, { canLoseResponse: true })
 }
 
-export function getBookings(phone: string): Promise<Booking[]> {
+/**
+ * A devotee's bookings, oldest night first. Each comes with the guest house name,
+ * room type name and check-in time, so the client needs only one call to show them.
+ */
+export function getBookings(phone: string): Promise<BookingSummary[]> {
   return simulate(() => {
     const normalized = normalizePhone(phone)
     return db.bookings
       .filter((b) => b.phone === normalized)
       .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt))
+      .map((booking) => {
+        const roomType = findRoomType(booking.roomTypeId)
+        const guestHouse = db.guestHouses.find((g) => g.id === booking.guestHouseId)
+        return {
+          ...booking,
+          guestHouseName: guestHouse?.name ?? booking.guestHouseId,
+          roomTypeName: roomType.name,
+          checkInTime: roomType.checkInTime,
+        }
+      })
   })
 }
 

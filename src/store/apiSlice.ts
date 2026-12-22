@@ -1,6 +1,14 @@
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react'
 import * as mockApi from '../api'
-import { ApiError, type ApiErrorCode, type Booking, type BookingRequest, type GuestHouse, type RoomType } from '../api'
+import {
+  ApiError,
+  type ApiErrorCode,
+  type Booking,
+  type BookingRequest,
+  type BookingSummary,
+  type GuestHouse,
+  type RoomType,
+} from '../api'
 
 /** Plain, serialisable error kept in the Redux store (class instances are not). */
 export interface ApiErrorPayload {
@@ -46,7 +54,40 @@ export const api = createApi({
       // Refetch availability even after a failure: remaining rooms may have changed.
       invalidatesTags: (_result, _error, request) => [{ type: 'Rooms', id: roomsTagId(request) }, 'Bookings'],
     }),
+    /** Argument: a normalised phone number. */
+    getBookings: build.query<BookingSummary[], string>({
+      queryFn: (phone) => run(() => mockApi.getBookings(phone)),
+      providesTags: (_result, _error, phone) => [{ type: 'Bookings', id: phone }],
+    }),
+    /** `phone` is the getBookings argument whose cached list should change at once. */
+    cancelBooking: build.mutation<Booking, { bookingId: string; phone: string }>({
+      queryFn: ({ bookingId }) => run(() => mockApi.cancelBooking(bookingId)),
+      // Optimistic update: show the booking as cancelled immediately, and put it back
+      // exactly as it was if the server call fails.
+      async onQueryStarted({ bookingId, phone }, { dispatch, queryFulfilled }) {
+        const patch = dispatch(
+          api.util.updateQueryData('getBookings', phone, (bookings) => {
+            const booking = bookings.find((b) => b.id === bookingId)
+            if (booking) booking.status = 'cancelled'
+          }),
+        )
+        try {
+          await queryFulfilled
+        } catch {
+          patch.undo()
+        }
+      },
+      // The released rooms change that night's availability.
+      invalidatesTags: (result) =>
+        result ? [{ type: 'Rooms', id: roomsTagId({ guestHouseId: result.guestHouseId, date: result.date }) }] : [],
+    }),
   }),
 })
 
-export const { useGetGuestHousesQuery, useGetRoomsQuery, useCreateBookingMutation } = api
+export const {
+  useGetGuestHousesQuery,
+  useGetRoomsQuery,
+  useCreateBookingMutation,
+  useGetBookingsQuery,
+  useCancelBookingMutation,
+} = api

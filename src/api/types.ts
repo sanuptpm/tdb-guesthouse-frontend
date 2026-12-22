@@ -31,6 +31,14 @@ export interface Booking {
   createdAt: string
 }
 
+/** A booking with the names and check-in time a devotee needs to recognise it. */
+export interface BookingSummary extends Booking {
+  guestHouseName: string
+  roomTypeName: string
+  /** Check-in time in IST, 'HH:mm'. */
+  checkInTime: string
+}
+
 export interface BookingRequest {
   guestHouseId: string
   roomTypeId: string
