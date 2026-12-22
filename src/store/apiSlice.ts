@@ -59,7 +59,35 @@ export const api = createApi({
       queryFn: (phone) => run(() => mockApi.getBookings(phone)),
       providesTags: (_result, _error, phone) => [{ type: 'Bookings', id: phone }],
     }),
+    /** `phone` is the getBookings argument whose cached list should change at once. */
+    cancelBooking: build.mutation<Booking, { bookingId: string; phone: string }>({
+      queryFn: ({ bookingId }) => run(() => mockApi.cancelBooking(bookingId)),
+      // Optimistic update: show the booking as cancelled immediately, and put it back
+      // exactly as it was if the server call fails.
+      async onQueryStarted({ bookingId, phone }, { dispatch, queryFulfilled }) {
+        const patch = dispatch(
+          api.util.updateQueryData('getBookings', phone, (bookings) => {
+            const booking = bookings.find((b) => b.id === bookingId)
+            if (booking) booking.status = 'cancelled'
+          }),
+        )
+        try {
+          await queryFulfilled
+        } catch {
+          patch.undo()
+        }
+      },
+      // The released rooms change that night's availability.
+      invalidatesTags: (result) =>
+        result ? [{ type: 'Rooms', id: roomsTagId({ guestHouseId: result.guestHouseId, date: result.date }) }] : [],
+    }),
   }),
 })
 
-export const { useGetGuestHousesQuery, useGetRoomsQuery, useCreateBookingMutation, useGetBookingsQuery } = api
+export const {
+  useGetGuestHousesQuery,
+  useGetRoomsQuery,
+  useCreateBookingMutation,
+  useGetBookingsQuery,
+  useCancelBookingMutation,
+} = api

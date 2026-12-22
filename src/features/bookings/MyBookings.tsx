@@ -71,7 +71,7 @@ export function MyBookings() {
       ) : bookings.currentData.length === 0 ? (
         <p>No bookings found for this phone number.</p>
       ) : (
-        <BookingList bookings={bookings.currentData} />
+        <BookingList bookings={bookings.currentData} phone={phone} />
       )}
     </section>
   )
