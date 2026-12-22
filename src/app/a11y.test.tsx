@@ -218,6 +218,11 @@ describe('Every form field has a label a screen reader announces', () => {
     const bookingFields = document.querySelectorAll('input, select')
     expect(bookingFields.length).toBeGreaterThanOrEqual(9) // language, house, night, 3 radios, 3 form fields
     bookingFields.forEach((field) => expect(field).toHaveAccessibleName())
+    // Every text input also shows an example as a placeholder, in the chosen language.
+    const textInputs = document.querySelectorAll('input:not([type="radio"])')
+    expect(textInputs.length).toBe(3) // name, phone, rooms
+    textInputs.forEach((field) => expect(field.getAttribute('placeholder')).toMatch(/\S/))
+    expect(textInputs[0]).toHaveAttribute('placeholder', language === 'en' ? 'e.g. Arjun Menon' : 'ഉദാ. അർജുൻ മേനോൻ')
     booking.unmount()
 
     renderWithProviders(<App />, { route: '/bookings' })
@@ -226,5 +231,9 @@ describe('Every form field has a label a screen reader announces', () => {
     const lookupFields = document.querySelectorAll('input, select')
     expect(lookupFields.length).toBe(2) // language, phone
     lookupFields.forEach((field) => expect(field).toHaveAccessibleName())
+    expect(screen.getByRole('textbox')).toHaveAttribute(
+      'placeholder',
+      language === 'en' ? 'e.g. 98765 43210' : 'ഉദാ. 98765 43210',
+    )
   })
 })

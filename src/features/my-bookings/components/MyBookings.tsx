@@ -54,11 +54,12 @@ export function MyBookings() {
             type="tel"
             inputMode="tel"
             autoComplete="tel"
+            placeholder={t('phonePlaceholder')}
             value={phoneInput}
             onChange={(e) => setPhoneInput(e.target.value)}
             aria-invalid={phoneInvalid}
             aria-describedby={phoneInvalid ? 'lookup-phone-hint lookup-phone-error' : 'lookup-phone-hint'}
-            className="mt-1 block w-full rounded-lg border border-stone-300 px-3 py-2.5 shadow-sm hover:border-maroon-700 aria-[invalid=true]:border-red-600 aria-[invalid=true]:bg-red-50"
+            className="mt-1 block w-full rounded-lg border border-stone-300 px-3 py-2.5 shadow-sm placeholder:text-stone-500 hover:border-maroon-700 aria-[invalid=true]:border-red-600 aria-[invalid=true]:bg-red-50"
           />
           {phoneInvalid && (
             <span id="lookup-phone-error" className="mt-1 block text-sm text-red-700">

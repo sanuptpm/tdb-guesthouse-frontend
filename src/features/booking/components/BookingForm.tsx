@@ -21,7 +21,7 @@ interface BookingFormProps {
 const EMPTY_VALUES: BookingFormValues = { name: '', phone: '', rooms: '1' }
 
 const inputClass =
-  'mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 shadow-sm hover:border-maroon-700 aria-[invalid=true]:border-red-600 aria-[invalid=true]:bg-red-50'
+  'mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 shadow-sm placeholder:text-stone-500 hover:border-maroon-700 aria-[invalid=true]:border-red-600 aria-[invalid=true]:bg-red-50'
 
 export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
   const t = useT()
@@ -104,6 +104,7 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         <input
           type="text"
           autoComplete="name"
+          placeholder={t('namePlaceholder')}
           maxLength={NAME_MAX_LENGTH}
           value={values.name}
           onChange={(e) => update('name', e.target.value)}
@@ -116,6 +117,7 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
           type="tel"
           inputMode="tel"
           autoComplete="tel"
+          placeholder={t('phonePlaceholder')}
           value={values.phone}
           onChange={(e) => update('phone', e.target.value)}
           className={inputClass}
@@ -126,6 +128,7 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         <input
           type="number"
           inputMode="numeric"
+          placeholder={t('roomsPlaceholder')}
           min={1}
           max={maxRooms}
           step={1}
