@@ -1,19 +1,19 @@
 import type { SelectHTMLAttributes } from 'react'
 
 interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
-  /** `light` for the page, `dark` for the orange header. */
+  /** `light` for the page, `dark` for the maroon header. */
   tone?: 'light' | 'dark'
 }
 
 const TONES = {
   light: {
     select:
-      'w-full border-gray-400 bg-white py-2 text-gray-900 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-600',
-    chevron: 'text-gray-600',
+      'w-full border-stone-300 bg-white py-2.5 text-stone-900 shadow-sm hover:border-maroon-700 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600',
+    chevron: 'text-maroon-700',
   },
   dark: {
     // The open option list stays dark-on-white on every platform.
-    select: 'border-white/70 bg-orange-900 py-1 text-white [&>option]:bg-white [&>option]:text-gray-900',
+    select: 'border-white/40 bg-white/10 py-1.5 text-white backdrop-blur hover:bg-white/20 [&>option]:bg-white [&>option]:text-gray-900',
     chevron: 'text-white',
   },
 } as const
@@ -27,7 +27,7 @@ export function Select({ tone = 'light', className = '', children, ...props }: S
   const styles = TONES[tone]
   return (
     <div className={`relative ${tone === 'light' ? 'w-full' : 'inline-block'} ${className}`}>
-      <select {...props} className={`block appearance-none rounded border pr-10 pl-3 ${styles.select}`}>
+      <select {...props} className={`block appearance-none rounded-lg border pr-10 pl-3 ${styles.select}`}>
         {children}
       </select>
       <svg

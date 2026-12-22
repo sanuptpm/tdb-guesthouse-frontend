@@ -21,7 +21,8 @@ interface BookingFormProps {
 
 const EMPTY_VALUES: BookingFormValues = { name: '', phone: '', rooms: '1' }
 
-const inputClass = 'mt-1 block w-full rounded border border-gray-400 p-2 aria-[invalid=true]:border-red-600'
+const inputClass =
+  'mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 shadow-sm hover:border-maroon-700 aria-[invalid=true]:border-red-600 aria-[invalid=true]:bg-red-50'
 
 export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
   const t = useT()
@@ -93,10 +94,14 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded border border-gray-300 bg-white p-4">
-      <h3 className="text-lg font-semibold">{t.bookRoomType(room.name)}</h3>
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="grid gap-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:grid-cols-2"
+    >
+      <h3 className="text-lg font-bold text-maroon-800 sm:col-span-2">{t.bookRoomType(room.name)}</h3>
 
-      <Field id="booking-name" label={t.name} error={errors.name}>
+      <Field id="booking-name" label={t.name} error={errors.name} className="sm:col-span-2">
         <input
           type="text"
           autoComplete="name"
@@ -132,22 +137,22 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
       </Field>
 
       {/* Always rendered, so the failure is announced reliably when it appears. */}
-      <div role="alert">
+      <div role="alert" className="-my-2 sm:col-span-2">
         {submitError && (
-          <p className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
+          <p className="rounded-xl border border-red-300 bg-red-50 p-3 text-red-800">
             {t.bookingFailed} {errorMessage(submitError.error, t)}
           </p>
         )}
       </div>
 
       {!canSubmit && (
-        <p className="text-sm font-medium text-red-700">{t.roomNoLongerBookable}</p>
+        <p className="text-sm font-medium text-red-700 sm:col-span-2">{t.roomNoLongerBookable}</p>
       )}
 
       <button
         type="submit"
         disabled={isBooking || !canSubmit}
-        className="rounded bg-orange-700 px-4 py-2 font-semibold text-white hover:bg-orange-800 disabled:cursor-not-allowed disabled:bg-orange-400"
+        className="justify-self-start rounded-lg bg-maroon-700 px-8 py-2.5 font-semibold text-white shadow hover:bg-maroon-800 disabled:cursor-not-allowed disabled:bg-stone-400 sm:col-span-2"
       >
         {isBooking ? t.booking : t.book}
       </button>
@@ -172,22 +177,23 @@ interface FieldProps {
   label: string
   hint?: string
   error?: string
+  className?: string
   children: ReactElement<InputHTMLAttributes<HTMLInputElement>>
 }
 
 /** Label + input + hint/error, wired up with htmlFor / aria-describedby / aria-invalid. */
-function Field({ id, label, hint, error, children }: FieldProps) {
+function Field({ id, label, hint, error, className, children }: FieldProps) {
   const hintId = hint ? `${id}-hint` : undefined
   const errorId = error ? `${id}-error` : undefined
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
 
   return (
-    <div>
-      <label htmlFor={id} className="font-medium">
+    <div className={className}>
+      <label htmlFor={id} className="text-sm font-semibold text-stone-700">
         {label}
       </label>
       {hint && (
-        <span id={hintId} className="block text-sm text-gray-700">
+        <span id={hintId} className="block text-xs text-stone-600">
           {hint}
         </span>
       )}
