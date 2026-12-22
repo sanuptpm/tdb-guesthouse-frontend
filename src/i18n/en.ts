@@ -1,9 +1,10 @@
 import type { ApiErrorPayload } from '../store/apiSlice'
 
 /**
- * English interface text. Its shape is the type every language must match, so a
- * missing or misspelt key in another language is a TypeScript error.
- * Texts with values are functions, so their parameters are type-checked too.
+ * English interface text: the i18next resource for 'en'. Its shape is the type
+ * every language must match (see `Translation`), and it types `t()`'s keys
+ * (see i18next.d.ts), so a missing or misspelt key is a TypeScript error.
+ * Values go in {{placeholders}}; counts use i18next plural keys (_one / _other).
  */
 export const en = {
   /** BCP 47 locale for dates and times. */
@@ -24,8 +25,7 @@ export const en = {
   selectGuestHouse: 'Select a guest house',
   night: 'Night',
   tonight: 'tonight',
-  expiredNight: (otherNights: number) =>
-    `The night in this link can't be booked any more. Only tonight and the next ${otherNights} nights are open, so we're showing tonight.`,
+  expiredNight: "The night in this link can't be booked any more. Only tonight and the next {{otherNights}} nights are open, so we're showing tonight.",
   unknownGuestHouse: "We couldn't find the guest house in this link. Please choose one.",
   loadGuestHousesFailed: "Couldn't load guest houses.",
   noGuestHouses: 'No guest houses are available right now.',
@@ -34,55 +34,56 @@ export const en = {
   loadingRooms: 'Loading rooms…',
   noRooms: 'No rooms are listed for this night.',
   roomType: 'Room type',
-  checkInAt: (time: string) => `Check-in ${time}`,
-  roomsLeft: (left: number, total: number) => `${left} of ${total} rooms left`,
+  checkInAt: 'Check-in {{time}}',
+  roomsLeft: '{{left}} of {{total}} rooms left',
   fullyBooked: 'Fully booked',
   checkInPassed: 'Check-in time has passed',
 
-  sleeps: (count: number) => (count === 1 ? 'Sleeps 1' : `Sleeps ${count}`),
+  sleeps_one: 'Sleeps {{count}}',
+  sleeps_other: 'Sleeps {{count}}',
 
   // Published information
   notices: 'Notices',
   noticeImportant: 'Important',
   noticeForAll: 'All guest houses',
-  publishedOn: (date: string) => `Published ${date}`,
+  publishedOn: 'Published {{date}}',
   loadingNotices: 'Loading notices…',
   loadNoticesFailed: "Couldn't load notices.",
   noNotices: 'No notices right now.',
-  aboutGuestHouse: (guestHouse: string) => `About ${guestHouse}`,
+  aboutGuestHouse: 'About {{guestHouse}}',
   loadingInfo: 'Loading guest house information…',
   loadInfoFailed: "Couldn't load guest house information.",
   distanceToTemple: 'Distance to temple',
   darshanTimings: 'Darshan timings (IST)',
-  timeRange: (opens: string, closes: string) => `${opens} – ${closes}`,
+  timeRange: '{{opens}} – {{closes}}',
   dressCode: 'Dress code',
   houseRules: 'House rules',
 
   // Booking form and result
-  bookRoomType: (roomType: string) => `Book ${roomType}`,
+  bookRoomType: 'Book {{roomType}}',
   name: 'Name',
   phone: 'Phone number',
   phoneHint: '10-digit mobile number',
   rooms: 'Number of rooms',
-  roomsHint: (max: number) => `1 to ${max}`,
+  roomsHint: '1 to {{max}}',
   book: 'Book',
   booking: 'Booking…',
   bookingFailed: 'Booking failed.',
   roomNoLongerBookable: "This room type can't be booked any more.",
-  bookingConfirmed: (id: string) => `Booking confirmed. Booking ID ${id}.`,
-  bookingSummary: (rooms: number, roomType: string, guestHouse: string, night: string) =>
-    `${rooms} × ${roomType} at ${guestHouse} for the night of ${night}.`,
+  bookingConfirmed: 'Booking confirmed. Booking ID {{id}}.',
+  bookingSummary: '{{rooms}} × {{roomType}} at {{guestHouse}} for the night of {{night}}.',
   viewMyBookings: 'View my bookings',
 
   // Form validation
   nameRequired: 'Enter your name.',
-  nameLength: (min: number, max: number) => `Name must be ${min}–${max} characters.`,
+  nameLength: 'Name must be {{min}}–{{max}} characters.',
   phoneRequired: 'Enter your phone number.',
   phoneInvalid: 'Enter a valid 10-digit Indian mobile number.',
   roomsRequired: 'Enter the number of rooms.',
   roomsWholeNumber: 'Enter a whole number of at least 1.',
-  roomsOnlyLeft: (left: number) => (left === 1 ? 'Only 1 room is left.' : `Only ${left} rooms are left.`),
-  roomsMax: (max: number) => `You can book at most ${max} rooms at a time.`,
+  roomsOnlyLeft_one: 'Only {{count}} room is left.',
+  roomsOnlyLeft_other: 'Only {{count}} rooms are left.',
+  roomsMax: 'You can book at most {{max}} rooms at a time.',
 
   // My bookings
   myBookings: 'My bookings',
@@ -97,7 +98,7 @@ export const en = {
   status: 'Status:',
   confirmed: 'Confirmed',
   cancelled: 'Cancelled',
-  cannotCancel: (time: string, night: string) => `Can't be cancelled: check-in time (${time}, ${night}) has passed.`,
+  cannotCancel: "Can't be cancelled: check-in time ({{time}}, {{night}}) has passed.",
   confirmCancellation: 'Confirm cancellation',
   cancelQuestion: 'Cancel this booking?',
   yesCancel: 'Yes, cancel',
@@ -114,6 +115,7 @@ export const en = {
     CHECKIN_PASSED: 'Check-in time has passed.',
     UNKNOWN: 'Something went wrong. Please try again.',
   } satisfies Record<ApiErrorPayload['code'], string>,
-}
+} as const
 
-export type Messages = typeof en
+/** Same keys as English, any text: what every other language must provide. */
+export type Translation = { [K in keyof typeof en]: (typeof en)[K] extends string ? string : { [E in keyof (typeof en)[K]]: string } }

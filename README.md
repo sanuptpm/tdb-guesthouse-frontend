@@ -9,6 +9,7 @@ There is no real backend. A typed in-memory mock API (`src/api/`) simulates an u
 - React + TypeScript (strict mode), built with Vite
 - Redux Toolkit + RTK Query for state and data fetching
 - React Router for pages and URL state
+- react-i18next for English and Malayalam text, with type-checked keys
 - Tailwind CSS for styling
 - Vitest + React Testing Library for tests
 
@@ -62,7 +63,7 @@ About 1 in 5 calls fails on purpose. Use **Retry**, or book again; the app is bu
 src/
   api/          typed in-memory mock API, seed data, IST time helpers
   store/        Redux store, RTK Query endpoints, settings (language)
-  i18n/         English and Malayalam text
+  i18n/         react-i18next set-up and English/Malayalam resources
   features/
     rooms/      guest house + night selection, room list (P1, P2)
     booking/    booking form with safe submit (P1, P3)
@@ -86,3 +87,5 @@ Added after the five problems:
 
 - [Visual refresh (#6)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/6)
 - [Temple and room information (#7)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/7)
+- [Fix racy information-failure test (#8)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/8)
+- [Switch to react-i18next (#9)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/9)

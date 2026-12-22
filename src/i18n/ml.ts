@@ -1,7 +1,7 @@
-import type { Messages } from './en'
+import type { Translation } from './en'
 
-/** Malayalam interface text. Must have exactly the keys of `en` (type-checked). */
-export const ml: Messages = {
+/** Malayalam interface text: the i18next resource for 'ml'. Must have exactly the keys of `en` (type-checked). */
+export const ml: Translation = {
   locale: 'ml-IN',
 
   appTitle: 'ടിഡിബി ഗസ്റ്റ് ഹൗസ് ബുക്കിംഗ്',
@@ -18,8 +18,7 @@ export const ml: Messages = {
   selectGuestHouse: 'ഒരു ഗസ്റ്റ് ഹൗസ് തിരഞ്ഞെടുക്കുക',
   night: 'രാത്രി',
   tonight: 'ഇന്ന് രാത്രി',
-  expiredNight: (otherNights) =>
-    `ഈ ലിങ്കിലെ രാത്രി ഇനി ബുക്ക് ചെയ്യാനാവില്ല. ഇന്ന് രാത്രിയും അടുത്ത ${otherNights} രാത്രികളും മാത്രമേ ലഭ്യമുള്ളൂ, അതിനാൽ ഇന്ന് രാത്രി കാണിക്കുന്നു.`,
+  expiredNight: 'ഈ ലിങ്കിലെ രാത്രി ഇനി ബുക്ക് ചെയ്യാനാവില്ല. ഇന്ന് രാത്രിയും അടുത്ത {{otherNights}} രാത്രികളും മാത്രമേ ലഭ്യമുള്ളൂ, അതിനാൽ ഇന്ന് രാത്രി കാണിക്കുന്നു.',
   unknownGuestHouse: 'ഈ ലിങ്കിലെ ഗസ്റ്റ് ഹൗസ് കണ്ടെത്താനായില്ല. ദയവായി ഒന്ന് തിരഞ്ഞെടുക്കുക.',
   loadGuestHousesFailed: 'ഗസ്റ്റ് ഹൗസുകൾ ലോഡ് ചെയ്യാനായില്ല.',
   noGuestHouses: 'ഇപ്പോൾ ഗസ്റ്റ് ഹൗസുകൾ ലഭ്യമല്ല.',
@@ -28,33 +27,34 @@ export const ml: Messages = {
   loadingRooms: 'മുറികൾ ലോഡ് ചെയ്യുന്നു…',
   noRooms: 'ഈ രാത്രിക്ക് മുറികളൊന്നും ലഭ്യമല്ല.',
   roomType: 'മുറിയുടെ തരം',
-  checkInAt: (time) => `ചെക്ക്-ഇൻ ${time}`,
-  roomsLeft: (left, total) => `${total}-ൽ ${left} മുറികൾ ബാക്കി`,
+  checkInAt: 'ചെക്ക്-ഇൻ {{time}}',
+  roomsLeft: '{{total}}-ൽ {{left}} മുറികൾ ബാക്കി',
   fullyBooked: 'മുഴുവൻ ബുക്ക് ചെയ്തു',
   checkInPassed: 'ചെക്ക്-ഇൻ സമയം കഴിഞ്ഞു',
 
-  bookRoomType: (roomType) => `${roomType} ബുക്ക് ചെയ്യുക`,
+  bookRoomType: '{{roomType}} ബുക്ക് ചെയ്യുക',
   name: 'പേര്',
   phone: 'ഫോൺ നമ്പർ',
   phoneHint: '10 അക്ക മൊബൈൽ നമ്പർ',
   rooms: 'മുറികളുടെ എണ്ണം',
-  roomsHint: (max) => `1 മുതൽ ${max} വരെ`,
+  roomsHint: '1 മുതൽ {{max}} വരെ',
   book: 'ബുക്ക് ചെയ്യുക',
   booking: 'ബുക്ക് ചെയ്യുന്നു…',
   bookingFailed: 'ബുക്കിംഗ് പരാജയപ്പെട്ടു.',
   roomNoLongerBookable: 'ഈ മുറി ഇനി ബുക്ക് ചെയ്യാനാവില്ല.',
-  bookingConfirmed: (id) => `ബുക്കിംഗ് സ്ഥിരീകരിച്ചു. ബുക്കിംഗ് ഐഡി ${id}.`,
-  bookingSummary: (rooms, roomType, guestHouse, night) => `${guestHouse}, ${night} രാത്രി: ${rooms} × ${roomType}.`,
+  bookingConfirmed: 'ബുക്കിംഗ് സ്ഥിരീകരിച്ചു. ബുക്കിംഗ് ഐഡി {{id}}.',
+  bookingSummary: '{{guestHouse}}, {{night}} രാത്രി: {{rooms}} × {{roomType}}.',
   viewMyBookings: 'എന്റെ ബുക്കിംഗുകൾ കാണുക',
 
   nameRequired: 'നിങ്ങളുടെ പേര് നൽകുക.',
-  nameLength: (min, max) => `പേര് ${min}–${max} അക്ഷരങ്ങൾ ആയിരിക്കണം.`,
+  nameLength: 'പേര് {{min}}–{{max}} അക്ഷരങ്ങൾ ആയിരിക്കണം.',
   phoneRequired: 'നിങ്ങളുടെ ഫോൺ നമ്പർ നൽകുക.',
   phoneInvalid: 'സാധുവായ 10 അക്ക ഇന്ത്യൻ മൊബൈൽ നമ്പർ നൽകുക.',
   roomsRequired: 'മുറികളുടെ എണ്ണം നൽകുക.',
   roomsWholeNumber: 'കുറഞ്ഞത് 1 എന്ന പൂർണ്ണസംഖ്യ നൽകുക.',
-  roomsOnlyLeft: (left) => `${left} മുറികൾ മാത്രമേ ബാക്കിയുള്ളൂ.`,
-  roomsMax: (max) => `ഒരു തവണ പരമാവധി ${max} മുറികൾ ബുക്ക് ചെയ്യാം.`,
+  roomsOnlyLeft_one: '{{count}} മുറി മാത്രമേ ബാക്കിയുള്ളൂ.',
+  roomsOnlyLeft_other: '{{count}} മുറികൾ മാത്രമേ ബാക്കിയുള്ളൂ.',
+  roomsMax: 'ഒരു തവണ പരമാവധി {{max}} മുറികൾ ബുക്ക് ചെയ്യാം.',
 
   myBookings: 'എന്റെ ബുക്കിംഗുകൾ',
   lookupPhoneHint: 'ബുക്ക് ചെയ്യാൻ ഉപയോഗിച്ച നമ്പർ',
@@ -68,7 +68,7 @@ export const ml: Messages = {
   status: 'നില:',
   confirmed: 'സ്ഥിരീകരിച്ചു',
   cancelled: 'റദ്ദാക്കി',
-  cannotCancel: (time, night) => `റദ്ദാക്കാനാവില്ല: ചെക്ക്-ഇൻ സമയം (${time}, ${night}) കഴിഞ്ഞു.`,
+  cannotCancel: 'റദ്ദാക്കാനാവില്ല: ചെക്ക്-ഇൻ സമയം ({{time}}, {{night}}) കഴിഞ്ഞു.',
   confirmCancellation: 'റദ്ദാക്കൽ സ്ഥിരീകരിക്കുക',
   cancelQuestion: 'ഈ ബുക്കിംഗ് റദ്ദാക്കണോ?',
   yesCancel: 'അതെ, റദ്ദാക്കുക',
@@ -76,21 +76,22 @@ export const ml: Messages = {
   cancelBooking: 'ബുക്കിംഗ് റദ്ദാക്കുക',
   cancelFailed: 'ഈ ബുക്കിംഗ് റദ്ദാക്കാനായില്ല. ഇത് ഇപ്പോഴും സ്ഥിരീകരിച്ച നിലയിലാണ്.',
 
-  sleeps: (count: number) => `${count} പേർക്ക്`,
+  sleeps_one: '{{count}} പേർക്ക്',
+  sleeps_other: '{{count}} പേർക്ക്',
 
   notices: 'അറിയിപ്പുകൾ',
   noticeImportant: 'പ്രധാനം',
   noticeForAll: 'എല്ലാ ഗസ്റ്റ് ഹൗസുകളും',
-  publishedOn: (date: string) => `പ്രസിദ്ധീകരിച്ചത് ${date}`,
+  publishedOn: 'പ്രസിദ്ധീകരിച്ചത് {{date}}',
   loadingNotices: 'അറിയിപ്പുകൾ ലോഡ് ചെയ്യുന്നു…',
   loadNoticesFailed: 'അറിയിപ്പുകൾ ലോഡ് ചെയ്യാനായില്ല.',
   noNotices: 'ഇപ്പോൾ അറിയിപ്പുകളൊന്നുമില്ല.',
-  aboutGuestHouse: (guestHouse: string) => `${guestHouse} – വിവരങ്ങൾ`,
+  aboutGuestHouse: '{{guestHouse}} – വിവരങ്ങൾ',
   loadingInfo: 'ഗസ്റ്റ് ഹൗസ് വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…',
   loadInfoFailed: 'ഗസ്റ്റ് ഹൗസ് വിവരങ്ങൾ ലോഡ് ചെയ്യാനായില്ല.',
   distanceToTemple: 'ക്ഷേത്രത്തിലേക്കുള്ള ദൂരം',
   darshanTimings: 'ദർശന സമയം (IST)',
-  timeRange: (opens: string, closes: string) => `${opens} – ${closes}`,
+  timeRange: '{{opens}} – {{closes}}',
   dressCode: 'വസ്ത്രധാരണം',
   houseRules: 'ഗസ്റ്റ് ഹൗസ് നിയമങ്ങൾ',
 

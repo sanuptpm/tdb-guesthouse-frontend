@@ -1,4 +1,5 @@
-import { en, type Messages } from '../i18n/en'
+import type { TFunction } from 'i18next'
+import { i18n } from '../i18n/setup'
 
 export const MAX_ROOMS_PER_BOOKING = 10
 export const NAME_MIN_LENGTH = 2
@@ -39,32 +40,32 @@ export type BookingFormErrors = Partial<Record<keyof BookingFormValues, string>>
 export function validateBookingForm(
   values: BookingFormValues,
   remainingRooms: number,
-  t: Messages = en,
+  t: TFunction = i18n.getFixedT('en'),
 ): BookingFormErrors {
   const errors: BookingFormErrors = {}
 
   if (!values.name.trim()) {
-    errors.name = t.nameRequired
+    errors.name = t('nameRequired')
   } else if (!isValidName(values.name)) {
-    errors.name = t.nameLength(NAME_MIN_LENGTH, NAME_MAX_LENGTH)
+    errors.name = t('nameLength', { min: NAME_MIN_LENGTH, max: NAME_MAX_LENGTH })
   }
 
   if (!values.phone.trim()) {
-    errors.phone = t.phoneRequired
+    errors.phone = t('phoneRequired')
   } else if (!isValidPhone(values.phone)) {
-    errors.phone = t.phoneInvalid
+    errors.phone = t('phoneInvalid')
   }
 
   const max = maxBookableRooms(remainingRooms)
   const rooms = Number(values.rooms)
   if (!values.rooms.trim()) {
-    errors.rooms = t.roomsRequired
+    errors.rooms = t('roomsRequired')
   } else if (!Number.isInteger(rooms) || rooms < 1) {
-    errors.rooms = t.roomsWholeNumber
+    errors.rooms = t('roomsWholeNumber')
   } else if (rooms > remainingRooms) {
-    errors.rooms = t.roomsOnlyLeft(remainingRooms)
+    errors.rooms = t('roomsOnlyLeft', { count: remainingRooms })
   } else if (rooms > max) {
-    errors.rooms = t.roomsMax(max)
+    errors.rooms = t('roomsMax', { max })
   }
 
   return errors

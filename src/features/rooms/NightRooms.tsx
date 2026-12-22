@@ -59,18 +59,18 @@ export function NightRooms({ guestHouseId, guestHouseName, date }: NightRoomsPro
     <>
       {rooms.isError ? (
         <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-red-800">
-          {t.loadRoomsFailed} {errorMessage(rooms.error, t)}{' '}
+          {t('loadRoomsFailed')} {errorMessage(rooms.error, t)}{' '}
           <button type="button" className="font-medium underline" onClick={() => rooms.refetch()}>
-            {t.retry}
+            {t('retry')}
           </button>
         </div>
       ) : !roomList ? (
         <p role="status" className="flex items-center gap-2 text-stone-600">
           <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-maroon-700 border-t-transparent" />
-          {t.loadingRooms}
+          {t('loadingRooms')}
         </p>
       ) : roomList.length === 0 ? (
-        <p>{t.noRooms}</p>
+        <p>{t('noRooms')}</p>
       ) : (
         <RoomList
           rooms={roomList}
@@ -88,18 +88,18 @@ export function NightRooms({ guestHouseId, guestHouseName, date }: NightRoomsPro
           <div className="rounded-2xl border border-green-300 bg-green-50 p-5 text-green-900 shadow-sm">
             <h3 ref={confirmationRef} tabIndex={-1} className="flex items-center gap-2 text-lg font-bold">
               <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-green-700 text-white">✓</span>
-              {t.bookingConfirmed(lastBooking.id)}
+              {t('bookingConfirmed', { id: lastBooking.id })}
             </h3>
             <p>
-              {t.bookingSummary(
-                lastBooking.rooms,
-                selectedRoom?.name ?? '',
-                guestHouseName,
-                formatNight(lastBooking.date, t.locale),
-              )}
+              {t('bookingSummary', {
+                rooms: lastBooking.rooms,
+                roomType: selectedRoom?.name ?? '',
+                guestHouse: guestHouseName,
+                night: formatNight(lastBooking.date, t('locale')),
+              })}
             </p>
             <Link to="/bookings" className="mt-3 inline-block rounded-lg bg-green-800 px-4 py-2 font-semibold text-white hover:bg-green-900">
-              {t.viewMyBookings}
+              {t('viewMyBookings')}
             </Link>
           </div>
         )}

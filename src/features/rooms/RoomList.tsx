@@ -15,10 +15,10 @@ interface RoomListProps {
 export function RoomList({ rooms, facilities, selectedRoomTypeId, onSelect, now }: RoomListProps) {
   const t = useT()
   const localized = useLocalized()
-  const unavailableReason = { 'sold-out': t.fullyBooked, 'checkin-passed': t.checkInPassed }
+  const unavailableReason = { 'sold-out': t('fullyBooked'), 'checkin-passed': t('checkInPassed') }
   return (
     <fieldset>
-      <legend className="mb-3 text-lg font-bold text-maroon-800">{t.roomType}</legend>
+      <legend className="mb-3 text-lg font-bold text-maroon-800">{t('roomType')}</legend>
       <div className="grid gap-3 sm:grid-cols-3">
         {rooms.map((room) => {
           const availability = roomAvailability(room, now)
@@ -52,8 +52,8 @@ export function RoomList({ rooms, facilities, selectedRoomTypeId, onSelect, now 
                   className="mt-1 h-4 w-4 accent-maroon-700"
                 />
               </span>
-              <span className="text-sm">{t.checkInAt(formatCheckInTime(room.date, room.checkInTime, t.locale))}</span>
-              <span className="text-sm font-medium">{t.roomsLeft(room.remainingRooms, room.totalRooms)}</span>
+              <span className="text-sm">{t('checkInAt', { time: formatCheckInTime(room.date, room.checkInTime, t('locale')) })}</span>
+              <span className="text-sm font-medium">{t('roomsLeft', { left: room.remainingRooms, total: room.totalRooms })}</span>
               {/* Visual only: the numbers above say the same thing in text. */}
               <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-stone-200">
                 <span
@@ -63,7 +63,7 @@ export function RoomList({ rooms, facilities, selectedRoomTypeId, onSelect, now 
               </span>
               {offers && (
                 <span className="border-t border-stone-200 pt-2 text-xs text-stone-700">
-                  <span className="font-semibold">{t.sleeps(offers.sleeps)}</span>
+                  <span className="font-semibold">{t('sleeps', { count: offers.sleeps })}</span>
                   {offers.features.map((feature) => (
                     <span key={feature.en} className="block">
                       {localized(feature)}
