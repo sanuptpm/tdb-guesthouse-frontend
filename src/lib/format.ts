@@ -1,5 +1,6 @@
 import { checkInInstant, IST_TIME_ZONE } from '../api/time'
-import type { Messages } from '../i18n/en'
+import type { TFunction } from 'i18next'
+import type { ApiErrorPayload } from '../store/apiSlice'
 
 /** 'YYYY-MM-DD' night → e.g. 'Wed, 23 Dec', always in IST. */
 export function formatNight(date: string, locale = 'en-IN'): string {
@@ -26,9 +27,19 @@ export function formatClockTime(time: string, locale = 'en-IN'): string {
 }
 
 /** User-facing message for an RTK Query error, in the chosen language. */
-export function errorMessage(error: unknown, t: Messages): string {
-  if (error && typeof error === 'object' && 'code' in error && typeof error.code === 'string' && error.code in t.errors) {
-    return t.errors[error.code as keyof Messages['errors']]
-  }
-  return t.errors.UNKNOWN
+const ERROR_CODES: readonly ApiErrorPayload['code'][] = [
+  'NETWORK',
+  'NOT_FOUND',
+  'VALIDATION',
+  'SOLD_OUT',
+  'CHECKIN_PASSED',
+  'UNKNOWN',
+]
+
+export function errorMessage(error: unknown, t: TFunction): string {
+  const code =
+    error && typeof error === 'object' && 'code' in error
+      ? ERROR_CODES.find((c) => c === error.code)
+      : undefined
+  return t(`errors.${code ?? 'UNKNOWN'}`)
 }

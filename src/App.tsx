@@ -23,7 +23,7 @@ function App() {
         }}
         className="sr-only rounded bg-white px-3 py-2 font-semibold text-maroon-800 shadow focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10"
       >
-        {t.skipToContent}
+        {t('skipToContent')}
       </a>
       <header className="bg-gradient-to-r from-maroon-900 via-maroon-800 to-saffron-600 text-white shadow-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-5">
@@ -38,20 +38,20 @@ function App() {
                 <path d="M5 16h14l-2 3H7z M9 20h6v2H9z" />
               </svg>
             </span>
-            <h1 className="text-2xl font-bold tracking-tight">{t.appTitle}</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{t('appTitle')}</h1>
           </div>
           <LanguageSwitch />
         </div>
-        <nav aria-label={t.mainNav} className="mx-auto mt-4 max-w-6xl px-4">
+        <nav aria-label={t('mainNav')} className="mx-auto mt-4 max-w-6xl px-4">
           <ul className="flex flex-wrap gap-1">
             <li>
               <NavLink to="/" end className={navLinkClass}>
-                {t.navBook}
+                {t('navBook')}
               </NavLink>
             </li>
             <li>
               <NavLink to="/bookings" className={navLinkClass}>
-                {t.navMyBookings}
+                {t('navMyBookings')}
               </NavLink>
             </li>
           </ul>

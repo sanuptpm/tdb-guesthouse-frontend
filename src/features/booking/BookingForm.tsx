@@ -99,9 +99,9 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
       noValidate
       className="grid gap-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:grid-cols-2"
     >
-      <h3 className="text-lg font-bold text-maroon-800 sm:col-span-2">{t.bookRoomType(room.name)}</h3>
+      <h3 className="text-lg font-bold text-maroon-800 sm:col-span-2">{t('bookRoomType', { roomType: room.name })}</h3>
 
-      <Field id="booking-name" label={t.name} error={errors.name} className="sm:col-span-2">
+      <Field id="booking-name" label={t('name')} error={errors.name} className="sm:col-span-2">
         <input
           type="text"
           autoComplete="name"
@@ -112,7 +112,7 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         />
       </Field>
 
-      <Field id="booking-phone" label={t.phone} hint={t.phoneHint} error={errors.phone}>
+      <Field id="booking-phone" label={t('phone')} hint={t('phoneHint')} error={errors.phone}>
         <input
           type="tel"
           inputMode="tel"
@@ -123,7 +123,7 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         />
       </Field>
 
-      <Field id="booking-rooms" label={t.rooms} hint={t.roomsHint(maxRooms)} error={errors.rooms}>
+      <Field id="booking-rooms" label={t('rooms')} hint={t('roomsHint', { max: maxRooms })} error={errors.rooms}>
         <input
           type="number"
           inputMode="numeric"
@@ -140,13 +140,13 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
       <div role="alert" className="-my-2 sm:col-span-2">
         {submitError && (
           <p className="rounded-xl border border-red-300 bg-red-50 p-3 text-red-800">
-            {t.bookingFailed} {errorMessage(submitError.error, t)}
+            {t('bookingFailed')} {errorMessage(submitError.error, t)}
           </p>
         )}
       </div>
 
       {!canSubmit && (
-        <p className="text-sm font-medium text-red-700 sm:col-span-2">{t.roomNoLongerBookable}</p>
+        <p className="text-sm font-medium text-red-700 sm:col-span-2">{t('roomNoLongerBookable')}</p>
       )}
 
       <button
@@ -154,7 +154,7 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         disabled={isBooking || !canSubmit}
         className="justify-self-start rounded-lg bg-maroon-700 px-8 py-2.5 font-semibold text-white shadow hover:bg-maroon-800 disabled:cursor-not-allowed disabled:bg-stone-400 sm:col-span-2"
       >
-        {isBooking ? t.booking : t.book}
+        {isBooking ? t('booking') : t('book')}
       </button>
     </form>
   )
