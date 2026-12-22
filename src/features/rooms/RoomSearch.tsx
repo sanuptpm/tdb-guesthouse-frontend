@@ -12,10 +12,20 @@ export function RoomSearch() {
   // The URL is the single source of truth for the selection, so it survives a
   // refresh and can be shared: /?house=sannidhanam&night=2026-12-27
   const [searchParams, setSearchParams] = useSearchParams()
-  const guestHouseId = searchParams.get('house') ?? ''
-  const date = searchParams.get('night') ?? nights[0]
-
   const guestHouses = useGetGuestHousesQuery()
+
+  // Shared links can be stale or hand-edited. Fall back to safe values instead of
+  // failing, and tell the devotee. The URL is left as is until they choose again,
+  // so no extra history entry is created.
+  const nightParam = searchParams.get('night')
+  const nightIsValid = nightParam === null || nights.includes(nightParam)
+  const date = nightParam !== null && nightIsValid ? nightParam : nights[0]
+
+  const houseParam = searchParams.get('house') ?? ''
+  const houseIsUnknown = houseParam !== '' && guestHouses.data !== undefined && !guestHouses.data.some((h) => h.id === houseParam)
+  // While guest houses are still loading, trust the link so rooms load in parallel.
+  const guestHouseId = houseIsUnknown ? '' : houseParam
+
   const guestHouseName = guestHouses.data?.find((h) => h.id === guestHouseId)?.name ?? ''
 
   /** Write the selection to the URL. This pushes a history entry, so Back returns to the previous one. */
@@ -66,6 +76,18 @@ export function RoomSearch() {
           </Select>
         </div>
       </div>
+
+      {!nightIsValid && (
+        <p role="status" className="rounded border border-amber-300 bg-amber-50 p-3 text-amber-900">
+          The night in this link can't be booked any more. Only tonight and the next {BOOKING_WINDOW_NIGHTS - 1}{' '}
+          nights are open, so we're showing tonight.
+        </p>
+      )}
+      {houseIsUnknown && (
+        <p role="status" className="rounded border border-amber-300 bg-amber-50 p-3 text-amber-900">
+          We couldn't find the guest house in this link. Please choose one.
+        </p>
+      )}
 
       {guestHouses.isError && (
         <div role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
