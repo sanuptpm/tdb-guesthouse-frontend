@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { BookingSummary } from '../../api'
 import { isCheckInPassed } from '../../api/time'
 import { errorMessage, formatCheckInTime, formatNight } from '../../lib/format'
@@ -31,7 +31,32 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
   const headingId = `booking-${booking.id}`
   const checkInPassed = isCheckInPassed(booking.date, booking.checkInTime, now)
 
+  // The button a keyboard user pressed disappears after each step, so focus is moved
+  // on purpose (after the re-render) instead of falling back to the top of the page.
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const cancelButtonRef = useRef<HTMLButtonElement>(null)
+  const keepButtonRef = useRef<HTMLButtonElement>(null)
+  const pendingFocus = useRef<'heading' | 'cancel' | 'keep' | null>(null)
+  useEffect(() => {
+    const target = pendingFocus.current
+    pendingFocus.current = null
+    if (target === 'heading') headingRef.current?.focus()
+    else if (target === 'cancel') cancelButtonRef.current?.focus()
+    else if (target === 'keep') keepButtonRef.current?.focus()
+  })
+
+  function askToConfirm() {
+    pendingFocus.current = 'keep' // the safe choice, so a quick double Enter can't cancel
+    setConfirming(true)
+  }
+
+  function keepBooking() {
+    pendingFocus.current = 'cancel'
+    setConfirming(false)
+  }
+
   async function confirmCancel() {
+    pendingFocus.current = 'heading' // stay on this booking; its new status is announced
     setConfirming(false)
     setCancelError(null)
     try {
@@ -46,10 +71,14 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
   return (
     <article aria-labelledby={headingId} className="rounded border border-gray-300 bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 id={headingId} className="font-semibold">
+        <h3 id={headingId} ref={headingRef} tabIndex={-1} className="font-semibold">
           {booking.guestHouseName}
         </h3>
-        <StatusBadge status={booking.status} />
+        {/* A live region: screen readers announce "Cancelled", and "Confirmed" after a rollback. */}
+        <span role="status">
+          <span className="sr-only">Status: </span>
+          <StatusBadge status={booking.status} />
+        </span>
       </div>
 
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
@@ -91,8 +120,9 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
                 Yes, cancel
               </button>
               <button
+                ref={keepButtonRef}
                 type="button"
-                onClick={() => setConfirming(false)}
+                onClick={keepBooking}
                 className="rounded border border-gray-400 px-3 py-1 font-medium hover:bg-gray-100"
               >
                 No, keep it
@@ -100,8 +130,9 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
             </div>
           ) : (
             <button
+              ref={cancelButtonRef}
               type="button"
-              onClick={() => setConfirming(true)}
+              onClick={askToConfirm}
               className="rounded border border-red-700 px-3 py-1 font-medium text-red-800 hover:bg-red-50"
             >
               Cancel booking

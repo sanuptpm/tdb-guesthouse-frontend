@@ -114,4 +114,30 @@ describe('MyBookings', () => {
     expect(within(tonight()).getByText(/can't be cancelled: check-in time .* has passed/i)).toBeInTheDocument()
     expect(within(tonight()).getByText('Confirmed')).toBeInTheDocument()
   })
+
+  it('keeps keyboard focus on the booking through the cancel steps', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<MyBookings />)
+    await lookUp(user, SEED_PHONE)
+    await screen.findAllByRole('article')
+
+    within(upcoming()).getByRole('button', { name: 'Cancel booking' }).focus()
+    await user.keyboard('{Enter}')
+    // Opening the question focuses the safe answer.
+    expect(within(upcoming()).getByRole('button', { name: 'No, keep it' })).toHaveFocus()
+
+    await user.keyboard('{Enter}')
+    // Keeping it returns focus to where the devotee started.
+    expect(within(upcoming()).getByRole('button', { name: 'Cancel booking' })).toHaveFocus()
+
+    await user.keyboard('{Enter}')
+    await user.tab({ shift: true }) // from "No, keep it" back to "Yes, cancel"
+    expect(within(upcoming()).getByRole('button', { name: 'Yes, cancel' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+
+    // Focus stays on this booking, and its status is in a live region.
+    expect(within(upcoming()).getByRole('heading', { name: 'Ettumanoor Guest House' })).toHaveFocus()
+    await waitFor(() => expect(within(upcoming()).getByRole('status')).toHaveTextContent('Status: Cancelled'))
+  })
 })
+
