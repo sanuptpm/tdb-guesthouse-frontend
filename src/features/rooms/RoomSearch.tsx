@@ -22,8 +22,13 @@ export function RoomSearch() {
   const date = nightParam !== null && nightIsValid ? nightParam : nights[0]
 
   const houseParam = searchParams.get('house') ?? ''
-  const houseIsUnknown = houseParam !== '' && guestHouses.data !== undefined && !guestHouses.data.some((h) => h.id === houseParam)
+  const houseIsUnknown =
+    houseParam !== '' &&
+    guestHouses.data !== undefined &&
+    !guestHouses.data.some((h) => h.id === houseParam)
   // While guest houses are still loading, trust the link so rooms load in parallel.
+  // If the house turns out not to exist, NightRooms hides its NOT_FOUND error and
+  // the notice below explains it once the list arrives.
   const guestHouseId = houseIsUnknown ? '' : houseParam
 
   const guestHouseName = guestHouses.data?.find((h) => h.id === guestHouseId)?.name ?? ''

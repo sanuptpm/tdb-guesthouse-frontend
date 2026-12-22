@@ -7,6 +7,10 @@ import { BookingForm } from '../booking/BookingForm'
 import { roomAvailability } from './availability'
 import { RoomList } from './RoomList'
 
+function isNotFound(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'NOT_FOUND'
+}
+
 interface NightRoomsProps {
   guestHouseId: string
   guestHouseName: string
@@ -29,6 +33,10 @@ export function NightRooms({ guestHouseId, guestHouseName, date }: NightRoomsPro
   const roomList = rooms.currentData
   const selectedRoom = roomList?.find((r) => r.id === selectedRoomTypeId)
   const canBookSelected = selectedRoom !== undefined && roomAvailability(selectedRoom, now) === 'available'
+
+  // An unknown guest house (e.g. from a bad shared link) is explained by RoomSearch's
+  // notice. Showing "Couldn't load rooms" + Retry here as well would be misleading.
+  if (rooms.isError && isNotFound(rooms.error)) return null
 
   function selectRoomType(id: string) {
     setSelectedRoomTypeId(id)

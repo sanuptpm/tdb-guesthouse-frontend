@@ -1,16 +1,17 @@
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { RoomType } from '../../api'
-import { getRooms } from '../../api/mockApi'
+import { ApiError, GUEST_HOUSES, type GuestHouse, type RoomType } from '../../api'
+import { getGuestHouses, getRooms } from '../../api/mockApi'
 import { upcomingNights } from '../../api/time'
 import { renderWithProviders } from '../../test/render'
 import { BOOKING_WINDOW_NIGHTS } from './availability'
 import { RoomSearch } from './RoomSearch'
 
-// Replace getRooms so each response is held until the test releases it.
+// Replace getRooms (and optionally getGuestHouses) so each response is held until
+// the test releases it. getGuestHouses keeps its real behaviour unless a test overrides it.
 vi.mock('../../api/mockApi', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api/mockApi')>()
-  return { ...actual, getRooms: vi.fn() }
+  return { ...actual, getRooms: vi.fn(), getGuestHouses: vi.fn(actual.getGuestHouses) }
 })
 
 const night = upcomingNights(BOOKING_WINDOW_NIGHTS)[1]
@@ -77,5 +78,24 @@ describe('RoomSearch with out-of-order responses', () => {
 
     expect(screen.queryByText('Sannidhanam Test Room')).not.toBeInTheDocument()
     expect(screen.getByText('Loading rooms…')).toBeInTheDocument()
+  })
+
+  it('does not flash a rooms error when a shared link names an unknown guest house', async () => {
+    // The guest house list is slow; the rooms request fails with NOT_FOUND first.
+    let releaseGuestHouses!: (houses: GuestHouse[]) => void
+    vi.mocked(getGuestHouses).mockImplementationOnce(
+      () => new Promise((resolve) => (releaseGuestHouses = resolve)),
+    )
+    vi.mocked(getRooms).mockRejectedValue(new ApiError('NOT_FOUND', 'This guest house does not exist.'))
+
+    renderWithProviders(<RoomSearch />, { route: `/?house=nowhere&night=${night}` })
+    await waitFor(() => expect(getRooms).toHaveBeenCalledWith('nowhere', night))
+    await act(async () => {})
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    await act(async () => releaseGuestHouses(structuredClone(GUEST_HOUSES)))
+    expect(await screen.findByText(/couldn't find the guest house in this link/i)).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
