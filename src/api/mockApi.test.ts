@@ -8,6 +8,7 @@ import {
   getRooms,
   roomTypeId,
   SEED_NIGHTS,
+  SEED_PHONE,
 } from '.'
 import { db } from './db'
 import { upcomingNights } from '@/shared/lib/time'
@@ -52,12 +53,14 @@ describe('createBooking', () => {
 
     const double = (await getRooms('sannidhanam', nights[1])).find((r) => r.id.endsWith('-double'))
     expect(double?.remainingRooms).toBe(6)
-    expect(await getBookings('+91 91234 56789')).toHaveLength(1)
+    expect((await getBookings('+91 91234 56789')).total).toBe(1)
   })
 
   it('returns bookings with guest house name, room type name and check-in time', async () => {
     await createBooking(request({ rooms: 2 }))
-    const [booking] = await getBookings('9123456789')
+    const {
+      items: [booking],
+    } = await getBookings('9123456789')
     expect(booking).toMatchObject({
       guestHouseName: 'Sannidhanam Guest House',
       roomTypeName: 'Double Room',
@@ -109,7 +112,7 @@ describe('createBooking idempotency', () => {
     const second = await createBooking(req)
 
     expect(second.id).toBe(first.id)
-    expect(await getBookings(req.phone)).toHaveLength(1)
+    expect((await getBookings(req.phone)).total).toBe(1)
     expect(await doubleRoomsLeft()).toBe(6)
   })
 
@@ -119,10 +122,10 @@ describe('createBooking idempotency', () => {
     await expect(createBooking(req)).rejects.toMatchObject({ code: 'NETWORK' })
 
     configureApi({ failureRate: 0 })
-    expect(await getBookings(req.phone)).toHaveLength(1) // it reached the server
+    expect((await getBookings(req.phone)).total).toBe(1) // it reached the server
     const retried = await createBooking(req)
 
-    expect((await getBookings(req.phone)).map((b) => b.id)).toEqual([retried.id])
+    expect((await getBookings(req.phone)).items.map((b) => b.id)).toEqual([retried.id])
     expect(await doubleRoomsLeft()).toBe(6)
   })
 
@@ -132,7 +135,7 @@ describe('createBooking idempotency', () => {
     await expect(createBooking(req)).rejects.toMatchObject({ code: 'NETWORK' })
 
     configureApi({ failureRate: 0 })
-    expect(await getBookings(req.phone)).toHaveLength(0)
+    expect((await getBookings(req.phone)).total).toBe(0)
   })
 
   it('a retry is honoured even after the booking used up the last rooms', async () => {
@@ -153,6 +156,34 @@ describe('createBooking idempotency', () => {
   })
 })
 
+describe('pagination', () => {
+  it('returns bookings a page at a time, with the total', async () => {
+    const first = await getBookings(SEED_PHONE, { page: 1, pageSize: 3 })
+    const second = await getBookings(SEED_PHONE, { page: 2, pageSize: 3 })
+    expect(first).toMatchObject({ total: 5, page: 1, pageSize: 3 })
+    expect(first.items).toHaveLength(3)
+    expect(second.items).toHaveLength(2)
+    // No booking on two pages, and in night order across pages.
+    const dates = [...first.items, ...second.items].map((b) => b.date)
+    expect(dates).toEqual([...dates].sort())
+    expect(new Set([...first.items, ...second.items].map((b) => b.id)).size).toBe(5)
+  })
+
+  it('returns the last page for a page past the end', async () => {
+    expect(await getBookings(SEED_PHONE, { page: 9, pageSize: 3 })).toMatchObject({ page: 2 })
+  })
+
+  it('rejects an invalid page or page size', async () => {
+    await expect(getBookings(SEED_PHONE, { page: 0, pageSize: 3 })).rejects.toMatchObject({ code: 'VALIDATION' })
+    await expect(getBookings(SEED_PHONE, { page: 1, pageSize: 500 })).rejects.toMatchObject({ code: 'VALIDATION' })
+  })
+
+  it("lists the selected guest house's notices first", async () => {
+    const { items } = await getAnnouncements({ guestHouseId: 'ettumanoor', page: 1, pageSize: 2 })
+    expect(items.map((n) => n.guestHouseId)).toEqual(['ettumanoor', 'ettumanoor'])
+  })
+})
+
 describe('published content', () => {
   it('returns information for every guest house, with facilities for every room type', async () => {
     for (const house of await getGuestHouses()) {
@@ -169,7 +200,7 @@ describe('published content', () => {
   })
 
   it('returns announcements newest first, in English and Malayalam', async () => {
-    const notices = await getAnnouncements()
+    const { items: notices } = await getAnnouncements()
     const dates = notices.map((n) => n.publishedOn)
     expect(dates).toEqual([...dates].sort().reverse())
     for (const notice of notices) {

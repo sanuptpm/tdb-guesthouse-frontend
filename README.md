@@ -45,7 +45,8 @@ The seed data is created relative to today (in IST), so these always hold:
 | Sannidhanam, **tomorrow**, Double Room | 8 of 10 rooms left |
 | Sannidhanam, **3rd night**, Double Room | Fully booked |
 | Pamba, **4th night** | Every room type fully booked |
-| My bookings, phone **98765 43210** | One booking that can be cancelled, one whose check-in has passed |
+| My bookings, phone **98765 43210** | 5 bookings on 2 pages: ones that can be cancelled, one already cancelled, one whose check-in has passed |
+| Notices | 7 notices on 3 pages; the selected guest house's notices come first |
 
 About 1 in 5 calls fails on purpose. Use **Retry**, or book again; the app is built to handle it. Refreshing the page resets all data.
 
@@ -56,7 +57,8 @@ About 1 in 5 calls fails on purpose. Use **Retry**, or book again; the app is bu
 - `createBooking` requires an `idempotencyKey`. A repeated key returns the original booking, so a retry can never book twice (P3).
 - Some failed bookings fail *after* the booking is saved, to simulate a lost response (P3).
 - `getBookings` returns each booking with its guest house name, room type name and check-in time (P4).
-- Added after the brief: `getGuestHouseInfo(guestHouseId)` (temple, darshan timings, dress code, house rules, room facilities) and `getAnnouncements()` (notices). They behave like every other call, and their text is published in English and Malayalam. The content in `src/api/content.ts` is sample data, not official timings or rules.
+- Lists are paginated on the server: `getBookings(phone, { page, pageSize })` and `getAnnouncements(...)` return `{ items, total, page, pageSize }`. Pages start at 1; a page past the end returns the last page; an invalid page or a page size over 50 is a `VALIDATION` error.
+- Added after the brief: `getGuestHouseInfo(guestHouseId)` (temple, darshan timings, dress code, house rules, room facilities) and `getAnnouncements({ guestHouseId, page, pageSize })` (notices). They behave like every other call, and their text is published in English and Malayalam. The content in `src/api/content.ts` is sample data, not official timings or rules.
 
 `configureApi({ failureRate, lostResponseShare, minDelayMs, maxDelayMs })` changes the simulated network. Tests use it to make the API fast and reliable.
 
@@ -92,7 +94,7 @@ src/
     i18n/               react-i18next set-up, English/Malayalam resources, language state
     lib/                IST time, formatting, phone/name rules, hooks
     store/              typed Redux hooks
-    ui/                 Select, Spinner
+    ui/                 Select, Spinner, Pagination
   test/                 test set-up and render helper
 ```
 
@@ -130,3 +132,4 @@ Added after the five problems:
 - [Fix racy information-failure test (#8)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/8)
 - [Switch to react-i18next (#9)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/9)
 - [Feature-based architecture (#10)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/10)
+- [Pagination (#11)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/11)

@@ -10,7 +10,8 @@ export default function BookRoomPage() {
       {/* Published information: after the booking flow in reading and Tab order. */}
       <aside className="space-y-6">
         {guestHouseId && <GuestHouseInfoPanel guestHouseId={guestHouseId} guestHouseName={guestHouseName} />}
-        <Notices guestHouseId={guestHouseId} guestHouses={guestHouses.data} />
+        {/* Keyed by guest house, so choosing another one starts the notices on page 1. */}
+        <Notices key={guestHouseId} guestHouseId={guestHouseId} guestHouses={guestHouses.data} />
       </aside>
     </div>
   )

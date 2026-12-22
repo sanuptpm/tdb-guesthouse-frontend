@@ -9,5 +9,7 @@ export {
   cancelBooking,
   getGuestHouseInfo,
   getAnnouncements,
+  DEFAULT_PAGE,
+  MAX_PAGE_SIZE,
 } from './mockApi'
 export { createSeedDb, roomTypeId, SEED_NIGHTS, SEED_PHONE, GUEST_HOUSES } from './seed'
