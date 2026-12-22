@@ -3,6 +3,7 @@ import { errorMessage, formatNight } from '@/shared/lib/format'
 import type { GuestHouse } from '@/api'
 import { useState } from 'react'
 import { useFocusAfterPageChange } from '@/shared/lib/useFocusAfterPageChange'
+import { useShownPage } from '@/shared/lib/useShownPage'
 import { Pagination } from '@/shared/ui/Pagination'
 import { NOTICES_PAGE_SIZE, useGetAnnouncementsQuery } from '../api'
 
@@ -20,7 +21,8 @@ export function Notices({ guestHouseId, guestHouses }: NoticesProps) {
   // The page resets when the guest house changes: BookRoomPage renders this with key={guestHouseId}.
   const [page, setPage] = useState(1)
   const notices = useGetAnnouncementsQuery({ guestHouseId: guestHouseId || null, page, pageSize: NOTICES_PAGE_SIZE })
-  const shown = notices.currentData
+  // While the next page loads, the current one stays (dimmed): no collapse and blink.
+  const { shown, changingPage } = useShownPage(notices)
   const { ref: summaryRef, pageChanged } = useFocusAfterPageChange<HTMLParagraphElement>(shown)
   const houseName = (id: string | null) =>
     id === null ? t('noticeForAll') : (guestHouses?.find((h) => h.id === id)?.name ?? '')
@@ -48,7 +50,7 @@ export function Notices({ guestHouseId, guestHouses }: NoticesProps) {
       ) : shown.total === 0 ? (
         <p className="text-sm text-stone-600">{t('noNotices')}</p>
       ) : (
-        <div className="space-y-3">
+        <div aria-busy={changingPage} className={`space-y-3 transition-opacity ${changingPage ? 'opacity-60' : ''}`}>
           <p ref={summaryRef} tabIndex={-1} className="text-xs font-medium text-stone-600">
             {t('showingRange', {
               from: (shown.page - 1) * shown.pageSize + 1,
@@ -86,7 +88,7 @@ export function Notices({ guestHouseId, guestHouses }: NoticesProps) {
             })}
           </ul>
           <Pagination
-            page={shown.page}
+            page={changingPage ? page : shown.page}
             pageCount={Math.ceil(shown.total / shown.pageSize)}
             label={t('noticePages')}
             onPageChange={(next) => {
