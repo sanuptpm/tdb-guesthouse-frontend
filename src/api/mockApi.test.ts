@@ -13,6 +13,7 @@ function request(overrides: Partial<BookingRequest> = {}): BookingRequest {
     name: 'Arjun Menon',
     phone: '9123456789',
     rooms: 2,
+    idempotencyKey: crypto.randomUUID(),
     ...overrides,
   }
 }
@@ -73,5 +74,59 @@ describe('simulated network', () => {
     const [house] = await getGuestHouses()
     house.name = 'Changed'
     expect(db.guestHouses[0].name).not.toBe('Changed')
+  })
+})
+
+describe('createBooking idempotency', () => {
+  const doubleRoomsLeft = async () =>
+    (await getRooms('sannidhanam', nights[1])).find((r) => r.id.endsWith('-double'))?.remainingRooms
+
+  it('returns the original booking for a repeated key and books only once', async () => {
+    const req = request({ rooms: 2 })
+    const first = await createBooking(req)
+    const second = await createBooking(req)
+
+    expect(second.id).toBe(first.id)
+    expect(await getBookings(req.phone)).toHaveLength(1)
+    expect(await doubleRoomsLeft()).toBe(6)
+  })
+
+  it('a lost response still books, and a retry with the same key does not book again', async () => {
+    const req = request({ rooms: 2 })
+    configureApi({ failureRate: 1, lostResponseShare: 1 })
+    await expect(createBooking(req)).rejects.toMatchObject({ code: 'NETWORK' })
+
+    configureApi({ failureRate: 0 })
+    expect(await getBookings(req.phone)).toHaveLength(1) // it reached the server
+    const retried = await createBooking(req)
+
+    expect(await getBookings(req.phone)).toEqual([retried])
+    expect(await doubleRoomsLeft()).toBe(6)
+  })
+
+  it('a failure before reaching the server books nothing', async () => {
+    const req = request()
+    configureApi({ failureRate: 1, lostResponseShare: 0 })
+    await expect(createBooking(req)).rejects.toMatchObject({ code: 'NETWORK' })
+
+    configureApi({ failureRate: 0 })
+    expect(await getBookings(req.phone)).toHaveLength(0)
+  })
+
+  it('a retry is honoured even after the booking used up the last rooms', async () => {
+    const req = request({ rooms: 8 })
+    await createBooking(req)
+    expect(await doubleRoomsLeft()).toBe(0)
+    await expect(createBooking(req)).resolves.toMatchObject({ rooms: 8 })
+  })
+
+  it('rejects a reused key with different details', async () => {
+    const req = request({ rooms: 2 })
+    await createBooking(req)
+    await expect(createBooking({ ...req, rooms: 3 })).rejects.toMatchObject({ code: 'VALIDATION' })
+  })
+
+  it('requires a key', async () => {
+    await expect(createBooking(request({ idempotencyKey: '' }))).rejects.toMatchObject({ code: 'VALIDATION' })
   })
 })

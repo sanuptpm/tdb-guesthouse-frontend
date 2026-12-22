@@ -1,4 +1,4 @@
-import { cloneElement, useState, type FormEvent, type InputHTMLAttributes, type ReactElement } from 'react'
+import { cloneElement, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactElement } from 'react'
 import type { Booking, RoomType } from '../../api'
 import { errorMessage } from '../../lib/format'
 import {
@@ -13,6 +13,8 @@ import { useCreateBookingMutation } from '../../store/apiSlice'
 
 interface BookingFormProps {
   room: RoomType
+  /** False once the room type is fully booked or its check-in time has passed. */
+  bookable: boolean
   onBooked: (booking: Booking) => void
 }
 
@@ -20,11 +22,24 @@ const EMPTY_VALUES: BookingFormValues = { name: '', phone: '', rooms: '1' }
 
 const inputClass = 'mt-1 block w-full rounded border border-gray-400 p-2 aria-[invalid=true]:border-red-600'
 
-export function BookingForm({ room, onBooked }: BookingFormProps) {
+export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
   const [values, setValues] = useState<BookingFormValues>(EMPTY_VALUES)
   const [errors, setErrors] = useState<BookingFormErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
-  const [createBooking] = useCreateBookingMutation()
+  const [createBooking, { isLoading: isBooking }] = useCreateBookingMutation()
+  // Set synchronously on submit. `isBooking` only updates after a re-render, so a
+  // second tap in the same moment would get past a check on state alone.
+  const inFlight = useRef(false)
+  // Idempotency key of each failed attempt, by its booking details. Submitting the same
+  // details again reuses the key, so if the failed request actually reached the server
+  // it returns that booking instead of booking twice. Matching on the details (not
+  // clearing on every edit) keeps "edit a field, then change it back" a safe retry.
+  const [failedAttemptKeys, setFailedAttemptKeys] = useState<Record<string, string>>({})
+  const details = bookingDetails(room, values)
+  const retryKey = failedAttemptKeys[details]
+  // A retry must stay possible even if refreshed availability now looks too low:
+  // the missing rooms may be the devotee's own booking from the failed attempt.
+  const canSubmit = bookable || retryKey !== undefined
   const maxRooms = maxBookableRooms(room.remainingRooms)
 
   function update(field: keyof BookingFormValues, value: string) {
@@ -33,11 +48,18 @@ export function BookingForm({ room, onBooked }: BookingFormProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (inFlight.current || !canSubmit) return
     setSubmitError(null)
-    const validationErrors = validateBookingForm(values, room.remainingRooms)
+    // On a retry the server checks availability (and recognises the key), not the client.
+    const validationErrors = validateBookingForm(
+      values,
+      retryKey !== undefined ? Number.POSITIVE_INFINITY : room.remainingRooms,
+    )
     setErrors(validationErrors)
     if (Object.keys(validationErrors).length > 0) return
 
+    const idempotencyKey = retryKey ?? crypto.randomUUID()
+    inFlight.current = true
     try {
       const booking = await createBooking({
         guestHouseId: room.guestHouseId,
@@ -46,12 +68,17 @@ export function BookingForm({ room, onBooked }: BookingFormProps) {
         name: values.name.trim(),
         phone: normalizePhone(values.phone),
         rooms: Number(values.rooms),
+        idempotencyKey,
       }).unwrap()
+      setFailedAttemptKeys({})
       setValues(EMPTY_VALUES)
       onBooked(booking)
     } catch (error) {
-      // Keep what the devotee typed so they can try again.
+      // Keep what the devotee typed, and the key for these details, so they can try again.
       setSubmitError(errorMessage(error))
+      setFailedAttemptKeys((prev) => ({ ...prev, [details]: idempotencyKey }))
+    } finally {
+      inFlight.current = false
     }
   }
 
@@ -100,11 +127,31 @@ export function BookingForm({ room, onBooked }: BookingFormProps) {
         </p>
       )}
 
-      <button type="submit" className="rounded bg-orange-700 px-4 py-2 font-semibold text-white hover:bg-orange-800">
-        Book
+      {!canSubmit && (
+        <p className="text-sm font-medium text-red-700">This room type can't be booked any more.</p>
+      )}
+
+      <button
+        type="submit"
+        disabled={isBooking || !canSubmit}
+        className="rounded bg-orange-700 px-4 py-2 font-semibold text-white hover:bg-orange-800 disabled:cursor-not-allowed disabled:bg-orange-400"
+      >
+        {isBooking ? 'Booking…' : 'Book'}
       </button>
     </form>
   )
+}
+
+/** The booking a submit would request, normalised the way the server stores it. */
+function bookingDetails(room: RoomType, values: BookingFormValues): string {
+  return JSON.stringify([
+    room.guestHouseId,
+    room.id,
+    room.date,
+    values.name.trim(),
+    normalizePhone(values.phone),
+    Number(values.rooms),
+  ])
 }
 
 interface FieldProps {

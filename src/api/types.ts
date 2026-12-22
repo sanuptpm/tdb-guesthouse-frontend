@@ -38,6 +38,12 @@ export interface BookingRequest {
   name: string
   phone: string
   rooms: number
+  /**
+   * Unique per booking attempt, chosen by the client and reused on retries.
+   * The server returns the original booking for a key it has already seen,
+   * so a retry after a lost response cannot book twice.
+   */
+  idempotencyKey: string
 }
 
 export type ApiErrorCode = 'NETWORK' | 'NOT_FOUND' | 'VALIDATION' | 'SOLD_OUT' | 'CHECKIN_PASSED'

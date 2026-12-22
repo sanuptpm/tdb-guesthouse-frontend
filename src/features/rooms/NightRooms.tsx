@@ -70,8 +70,14 @@ export function NightRooms({ guestHouseId, guestHouseName, date }: NightRoomsPro
         </div>
       )}
 
-      {selectedRoom && canBookSelected && (
-        <BookingForm key={selectedRoom.id} room={selectedRoom} onBooked={setLastBooking} />
+      {/* Stays mounted if the room becomes unbookable, so a failed booking can still be retried. */}
+      {selectedRoom && (
+        <BookingForm
+          key={selectedRoom.id}
+          room={selectedRoom}
+          bookable={canBookSelected}
+          onBooked={setLastBooking}
+        />
       )}
     </>
   )

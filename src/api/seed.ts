@@ -97,5 +97,6 @@ export function createSeedDb(now: Date = new Date()): Db {
     rooms,
     bookings,
     nextBookingNumber: bookings.length + 1,
+    bookingIdsByIdempotencyKey: {},
   }
 }
