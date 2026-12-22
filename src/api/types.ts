@@ -1,0 +1,53 @@
+export interface GuestHouse {
+  id: string
+  name: string
+  temple: string
+}
+
+/** A room type at a guest house for one night. */
+export interface RoomType {
+  id: string
+  guestHouseId: string
+  /** The night, as an IST calendar date: 'YYYY-MM-DD'. */
+  date: string
+  name: string
+  /** Check-in time in IST, 24-hour 'HH:mm'. */
+  checkInTime: string
+  totalRooms: number
+  remainingRooms: number
+}
+
+export type BookingStatus = 'confirmed' | 'cancelled'
+
+export interface Booking {
+  id: string
+  guestHouseId: string
+  roomTypeId: string
+  date: string
+  name: string
+  phone: string
+  rooms: number
+  status: BookingStatus
+  createdAt: string
+}
+
+export interface BookingRequest {
+  guestHouseId: string
+  roomTypeId: string
+  date: string
+  name: string
+  phone: string
+  rooms: number
+}
+
+export type ApiErrorCode = 'NETWORK' | 'NOT_FOUND' | 'VALIDATION' | 'SOLD_OUT' | 'CHECKIN_PASSED'
+
+export class ApiError extends Error {
+  readonly code: ApiErrorCode
+
+  constructor(code: ApiErrorCode, message: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.code = code
+  }
+}
