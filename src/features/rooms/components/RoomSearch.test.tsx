@@ -61,7 +61,7 @@ describe('RoomSearch', () => {
 
     expect(screen.getByLabelText('Number of rooms')).toHaveAccessibleDescription(/only 8 rooms are left/i)
     expect(screen.getByLabelText('Number of rooms')).toHaveAttribute('aria-invalid', 'true')
-    expect(await getBookings('9123456789')).toHaveLength(0)
+    expect((await getBookings('9123456789')).total).toBe(0)
   })
 
   it('disables fully booked room types', async () => {

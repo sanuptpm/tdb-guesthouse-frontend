@@ -23,7 +23,7 @@ const doubleRoomLabel = () => screen.getByRole('radio', { name: /double room/i }
 
 async function bookingsForPhone() {
   configureApi({ failureRate: 0 })
-  return getBookings(PHONE)
+  return (await getBookings(PHONE)).items
 }
 
 describe('Safe submit', () => {
@@ -81,7 +81,7 @@ describe('Safe submit', () => {
     await user.click(screen.getByRole('button', { name: 'Book' }))
 
     expect(await screen.findByText(/booking confirmed/i)).toBeInTheDocument()
-    const bookings = await getBookings(PHONE)
+    const bookings = (await getBookings(PHONE)).items
     expect(bookings).toHaveLength(1)
     expect(screen.getByText(new RegExp(`Booking ID ${bookings[0].id}`))).toBeInTheDocument()
     await waitFor(() => expect(doubleRoomLabel()).toHaveTextContent('6 of 10 rooms left'))
@@ -110,7 +110,7 @@ describe('Safe submit', () => {
     await user.click(screen.getByRole('button', { name: 'Book' }))
 
     expect(await screen.findByText(/booking confirmed/i)).toBeInTheDocument()
-    expect(await getBookings(PHONE)).toHaveLength(1)
+    expect((await getBookings(PHONE)).total).toBe(1)
   })
 
   it('editing a field and changing it back is still a retry, not a new booking', async () => {
@@ -130,7 +130,7 @@ describe('Safe submit', () => {
     await user.click(screen.getByRole('button', { name: 'Book' }))
 
     expect(await screen.findByText(/booking confirmed/i)).toBeInTheDocument()
-    expect(await getBookings(PHONE)).toHaveLength(1)
+    expect((await getBookings(PHONE)).total).toBe(1)
   })
 
   it('changing the details after a failure books them as a new booking', async () => {
@@ -147,7 +147,7 @@ describe('Safe submit', () => {
     await user.click(screen.getByRole('button', { name: 'Book' }))
 
     expect(await screen.findByText(/booking confirmed/i)).toBeInTheDocument()
-    expect((await getBookings(PHONE)).map((b) => b.rooms)).toEqual([2, 1])
+    expect((await getBookings(PHONE)).items.map((b) => b.rooms)).toEqual([2, 1])
   })
 })
 

@@ -183,7 +183,7 @@ describe('Messages already on screen follow a language switch', () => {
     renderWithProviders(<App />, { route: '/bookings' })
     await user.type(await screen.findByLabelText('Phone number'), SEED_PHONE)
     await user.click(screen.getByRole('button', { name: 'Show bookings' }))
-    const upcoming = await screen.findByRole('article', { name: 'Ettumanoor Guest House' })
+    const upcoming = await screen.findByRole('article', { name: /^Ettumanoor Guest House/ })
     configureApi({ failureRate: 1 })
     await user.click(within(upcoming).getByRole('button', { name: 'Cancel booking' }))
     await user.click(within(upcoming).getByRole('button', { name: 'Yes, cancel' }))

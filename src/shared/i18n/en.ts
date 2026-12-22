@@ -21,6 +21,14 @@ export const en = {
   pageCrashed: 'Something went wrong on this page.',
   reloadPage: 'Reload the page',
 
+  // Pagination
+  previousPage: 'Previous',
+  nextPage: 'Next',
+  goToPage: 'Page {{page}}',
+  showingRange: 'Showing {{from}}–{{to}} of {{total}}',
+  bookingPages: 'Booking pages',
+  noticePages: 'Notice pages',
+
   // Room search
   findRoom: 'Find a room',
   guestHouse: 'Guest house',

@@ -9,6 +9,8 @@ import {
   type BookingSummary,
   type GuestHouse,
   type GuestHouseInfo,
+  type Page,
+  type PageRequest,
   type RoomType,
 } from './types'
 import { isValidName, isValidPhone, normalizePhone } from '@/shared/lib/validation'
@@ -59,6 +61,20 @@ function sameBookingDetails(booking: Booking, request: BookingRequest): boolean 
   )
 }
 
+export const MAX_PAGE_SIZE = 50
+export const DEFAULT_PAGE: PageRequest = { page: 1, pageSize: 10 }
+
+/** Cut one page out of a sorted list. A page past the end returns the last page. */
+function paginate<T>(list: T[], { page, pageSize }: PageRequest): Page<T> {
+  if (!Number.isInteger(page) || page < 1 || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
+    throw new ApiError('VALIDATION', `page must be 1 or more and pageSize 1 to ${MAX_PAGE_SIZE}.`)
+  }
+  const lastPage = Math.max(1, Math.ceil(list.length / pageSize))
+  const current = Math.min(page, lastPage)
+  const start = (current - 1) * pageSize
+  return { items: list.slice(start, start + pageSize), total: list.length, page: current, pageSize }
+}
+
 function findRoomType(roomTypeId: string): RoomType {
   const roomType = db.rooms.find((r) => r.id === roomTypeId)
   if (!roomType) throw new ApiError('NOT_FOUND', 'This room type does not exist.')
@@ -87,9 +103,20 @@ export function getGuestHouseInfo(guestHouseId: string): Promise<GuestHouseInfo>
   })
 }
 
-/** Published notices, newest first. */
-export function getAnnouncements(): Promise<Announcement[]> {
-  return simulate(() => [...db.announcements].sort((a, b) => b.publishedOn.localeCompare(a.publishedOn)))
+/**
+ * Published notices, one page at a time: those about `guestHouseId` (if given)
+ * first, then the rest; newest first within each.
+ */
+export function getAnnouncements(
+  { guestHouseId = null, ...pageRequest }: Partial<PageRequest> & { guestHouseId?: string | null } = {},
+): Promise<Page<Announcement>> {
+  return simulate(() => {
+    const isSelected = (n: Announcement) => guestHouseId !== null && n.guestHouseId === guestHouseId
+    const sorted = [...db.announcements].sort(
+      (a, b) => Number(isSelected(b)) - Number(isSelected(a)) || b.publishedOn.localeCompare(a.publishedOn),
+    )
+    return paginate(sorted, { ...DEFAULT_PAGE, ...pageRequest })
+  })
 }
 
 export function createBooking(request: BookingRequest): Promise<Booking> {
@@ -154,10 +181,11 @@ export function createBooking(request: BookingRequest): Promise<Booking> {
  * A devotee's bookings, oldest night first. Each comes with the guest house name,
  * room type name and check-in time, so the client needs only one call to show them.
  */
-export function getBookings(phone: string): Promise<BookingSummary[]> {
+/** A phone number's bookings, one page at a time, by night (then booking time). */
+export function getBookings(phone: string, pageRequest: Partial<PageRequest> = {}): Promise<Page<BookingSummary>> {
   return simulate(() => {
     const normalized = normalizePhone(phone)
-    return db.bookings
+    const bookings = db.bookings
       .filter((b) => b.phone === normalized)
       .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt))
       .map((booking) => {
@@ -170,6 +198,7 @@ export function getBookings(phone: string): Promise<BookingSummary[]> {
           checkInTime: roomType.checkInTime,
         }
       })
+    return paginate(bookings, { ...DEFAULT_PAGE, ...pageRequest })
   })
 }
 

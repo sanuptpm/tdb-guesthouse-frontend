@@ -1,10 +1,13 @@
 import { useLocalized, useT } from '@/shared/i18n'
 import { errorMessage, formatNight } from '@/shared/lib/format'
 import type { GuestHouse } from '@/api'
-import { useGetAnnouncementsQuery } from '../api'
+import { useState } from 'react'
+import { useFocusAfterPageChange } from '@/shared/lib/useFocusAfterPageChange'
+import { Pagination } from '@/shared/ui/Pagination'
+import { NOTICES_PAGE_SIZE, useGetAnnouncementsQuery } from '../api'
 
 interface NoticesProps {
-  /** The selected guest house: its notices are listed first. */
+  /** The selected guest house ('' for none): the server lists its notices first. */
   guestHouseId: string
   /** For showing which guest house a notice is about. */
   guestHouses: GuestHouse[] | undefined
@@ -14,14 +17,13 @@ interface NoticesProps {
 export function Notices({ guestHouseId, guestHouses }: NoticesProps) {
   const t = useT()
   const localized = useLocalized()
-  const notices = useGetAnnouncementsQuery()
+  // The page resets when the guest house changes: BookRoomPage renders this with key={guestHouseId}.
+  const [page, setPage] = useState(1)
+  const notices = useGetAnnouncementsQuery({ guestHouseId: guestHouseId || null, page, pageSize: NOTICES_PAGE_SIZE })
+  const shown = notices.currentData
+  const { ref: summaryRef, pageChanged } = useFocusAfterPageChange<HTMLParagraphElement>(shown)
   const houseName = (id: string | null) =>
     id === null ? t('noticeForAll') : (guestHouses?.find((h) => h.id === id)?.name ?? '')
-
-  // Notices for the selected guest house first, then the rest; newest first within each.
-  const list = [...(notices.data ?? [])].sort(
-    (a, b) => Number(b.guestHouseId === guestHouseId) - Number(a.guestHouseId === guestHouseId),
-  )
 
   return (
     <section aria-labelledby="notices-heading" className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
@@ -41,41 +43,58 @@ export function Notices({ guestHouseId, guestHouses }: NoticesProps) {
             <span className="sr-only">: {t('notices')}</span>
           </button>
         </p>
-      ) : !notices.data ? (
-        <p className="text-sm text-stone-600">
-          {t('loadingNotices')}
-        </p>
-      ) : list.length === 0 ? (
+      ) : !shown ? (
+        <p className="text-sm text-stone-600">{t('loadingNotices')}</p>
+      ) : shown.total === 0 ? (
         <p className="text-sm text-stone-600">{t('noNotices')}</p>
       ) : (
-        <ul className="space-y-3">
-          {list.map((notice) => {
-            const important = notice.priority === 'important'
-            return (
-              <li key={notice.id}>
-                <article
-                  aria-labelledby={`notice-${notice.id}`}
-                  className={`rounded-xl border-l-4 p-3 ${
-                    important ? 'border-saffron-600 bg-amber-50' : 'border-stone-300 bg-stone-50'
-                  }`}
-                >
-                  {important && (
-                    <span className="mb-1 inline-block rounded-full bg-saffron-600 px-2 py-0.5 text-xs font-semibold text-white">
-                      {t('noticeImportant')}
-                    </span>
-                  )}
-                  <h3 id={`notice-${notice.id}`} className="font-semibold">
-                    {localized(notice.title)}
-                  </h3>
-                  <p className="mt-1 text-sm">{localized(notice.body)}</p>
-                  <p className="mt-2 text-xs text-stone-600">
-                    {houseName(notice.guestHouseId)} · {t('publishedOn', { date: formatNight(notice.publishedOn, t('locale')) })}
-                  </p>
-                </article>
-              </li>
-            )
-          })}
-        </ul>
+        <div className="space-y-3">
+          <p ref={summaryRef} tabIndex={-1} className="text-xs font-medium text-stone-600">
+            {t('showingRange', {
+              from: (shown.page - 1) * shown.pageSize + 1,
+              to: (shown.page - 1) * shown.pageSize + shown.items.length,
+              total: shown.total,
+            })}
+          </p>
+          <ul className="space-y-3">
+            {shown.items.map((notice) => {
+              const important = notice.priority === 'important'
+              return (
+                <li key={notice.id}>
+                  <article
+                    aria-labelledby={`notice-${notice.id}`}
+                    className={`rounded-xl border-l-4 p-3 ${
+                      important ? 'border-saffron-600 bg-amber-50' : 'border-stone-300 bg-stone-50'
+                    }`}
+                  >
+                    {important && (
+                      <span className="mb-1 inline-block rounded-full bg-saffron-600 px-2 py-0.5 text-xs font-semibold text-white">
+                        {t('noticeImportant')}
+                      </span>
+                    )}
+                    <h3 id={`notice-${notice.id}`} className="font-semibold">
+                      {localized(notice.title)}
+                    </h3>
+                    <p className="mt-1 text-sm">{localized(notice.body)}</p>
+                    <p className="mt-2 text-xs text-stone-600">
+                      {houseName(notice.guestHouseId)} ·{' '}
+                      {t('publishedOn', { date: formatNight(notice.publishedOn, t('locale')) })}
+                    </p>
+                  </article>
+                </li>
+              )
+            })}
+          </ul>
+          <Pagination
+            page={shown.page}
+            pageCount={Math.ceil(shown.total / shown.pageSize)}
+            label={t('noticePages')}
+            onPageChange={(next) => {
+              pageChanged()
+              setPage(next)
+            }}
+          />
+        </div>
       )}
     </section>
   )

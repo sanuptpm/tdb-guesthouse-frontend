@@ -4,28 +4,28 @@ import { isCheckInPassed } from '@/shared/lib/time'
 import { useT } from '@/shared/i18n'
 import { errorMessage, formatCheckInTime, formatNight } from '@/shared/lib/format'
 import { useNow } from '@/shared/lib/useNow'
-import { useCancelBookingMutation } from '../api'
+import { useCancelBookingMutation, type BookingsArgs } from '../api'
 
 interface BookingListProps {
   bookings: BookingSummary[]
-  /** The normalised phone the list was loaded for (its cache key). */
-  phone: string
+  /** The page the list was loaded with (its cache key), for the optimistic cancel. */
+  listArgs: BookingsArgs
 }
 
-export function BookingList({ bookings, phone }: BookingListProps) {
+export function BookingList({ bookings, listArgs }: BookingListProps) {
   const now = useNow()
   return (
     <ul className="space-y-3">
       {bookings.map((booking) => (
         <li key={booking.id}>
-          <BookingItem booking={booking} phone={phone} now={now} />
+          <BookingItem booking={booking} listArgs={listArgs} now={now} />
         </li>
       ))}
     </ul>
   )
 }
 
-function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: string; now: Date }) {
+function BookingItem({ booking, listArgs, now }: { booking: BookingSummary; listArgs: BookingsArgs; now: Date }) {
   const t = useT()
   const [confirming, setConfirming] = useState(false)
   // The error itself, not its text, so the message follows a language switch.
@@ -66,7 +66,7 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
     setCancelError(null)
     try {
       // The list shows "Cancelled" straight away (optimistic update in apiSlice).
-      await cancelBooking({ bookingId: booking.id, phone }).unwrap()
+      await cancelBooking({ bookingId: booking.id, listArgs }).unwrap()
     } catch (error) {
       // The update has been rolled back; say so, so nobody believes it was cancelled.
       setCancelError({ error })
@@ -75,7 +75,8 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
 
   return (
     <article
-      aria-labelledby={headingId}
+      // Named by guest house and night, so several bookings at one guest house can be told apart.
+      aria-labelledby={`${headingId} ${headingId}-night`}
       className={`rounded-2xl border border-l-4 border-stone-200 bg-white p-5 shadow-sm ${
         booking.status === 'confirmed' ? 'border-l-green-600' : 'border-l-stone-400 bg-stone-50'
       }`}
@@ -93,7 +94,9 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
 
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[auto_1fr_auto_1fr]">
         <dt className="text-stone-600">{t('night')}</dt>
-        <dd className="font-medium">{night}</dd>
+        <dd id={`${headingId}-night`} className="font-medium">
+          {night}
+        </dd>
         <dt className="text-stone-600">{t('checkIn')}</dt>
         <dd className="font-medium">{checkInTime}</dd>
         <dt className="text-stone-600">{t('roomType')}</dt>

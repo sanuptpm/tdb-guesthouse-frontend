@@ -22,7 +22,23 @@ describe('Published room and temple information', () => {
     const notices = screen.getByRole('region', { name: 'Notices' })
     expect(await within(notices).findByRole('heading', { name: 'Heavy rush expected at Pamba' })).toBeInTheDocument()
     expect(within(notices).getByText('Important')).toBeInTheDocument()
-    expect(within(notices).getByText(/All guest houses/)).toBeInTheDocument()
+    expect(within(notices).getByText('Showing 1–3 of 7')).toBeInTheDocument()
+  })
+
+  it('pages through notices and moves focus to the top of the new page', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<BookRoomPage />)
+    const notices = screen.getByRole('region', { name: 'Notices' })
+    await within(notices).findByText('Showing 1–3 of 7')
+
+    const pages = within(notices).getByRole('navigation', { name: 'Notice pages' })
+    await user.click(within(pages).getByRole('button', { name: 'Next' }))
+
+    const summary = await within(notices).findByText('Showing 4–6 of 7')
+    expect(summary).toHaveFocus()
+    expect(within(notices).getByRole('heading', { name: 'Carry a photo ID' })).toBeInTheDocument()
+    const pagesNow = within(notices).getByRole('navigation', { name: 'Notice pages' })
+    expect(within(pagesNow).getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page')
   })
 
   it("shows the selected guest house's temple, darshan timings, dress code and rules", async () => {

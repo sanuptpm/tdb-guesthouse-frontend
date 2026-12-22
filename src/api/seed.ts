@@ -92,6 +92,40 @@ export function createSeedDb(now: Date = new Date()): Db {
       status: 'confirmed',
       createdAt,
     },
+    // More bookings, so "My bookings" has several pages to show.
+    {
+      id: 'BK-0003',
+      guestHouseId: 'pamba',
+      roomTypeId: roomTypeId('pamba', nights[1], 'dormitory'),
+      date: nights[1],
+      name: 'Lakshmi Nair',
+      phone: SEED_PHONE,
+      rooms: 3,
+      status: 'cancelled',
+      createdAt,
+    },
+    {
+      id: 'BK-0004',
+      guestHouseId: 'pamba',
+      roomTypeId: roomTypeId('pamba', nights[5], 'double'),
+      date: nights[5],
+      name: 'Lakshmi Nair',
+      phone: SEED_PHONE,
+      rooms: 1,
+      status: 'confirmed',
+      createdAt,
+    },
+    {
+      id: 'BK-0005',
+      guestHouseId: 'ettumanoor',
+      roomTypeId: roomTypeId('ettumanoor', nights[6], 'family'),
+      date: nights[6],
+      name: 'Lakshmi Nair',
+      phone: SEED_PHONE,
+      rooms: 1,
+      status: 'confirmed',
+      createdAt,
+    },
   ]
 
   return {

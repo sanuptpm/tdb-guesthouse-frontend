@@ -102,6 +102,22 @@ export interface Announcement {
   body: LocalizedText
 }
 
+/** Which page of a list to return. Pages are numbered from 1. */
+export interface PageRequest {
+  page: number
+  pageSize: number
+}
+
+/** One page of a list, and how long the whole list is. */
+export interface Page<T> {
+  items: T[]
+  /** Items in the whole list, across all pages. */
+  total: number
+  /** The page actually returned: a page past the end returns the last page. */
+  page: number
+  pageSize: number
+}
+
 export type ApiErrorCode = 'NETWORK' | 'NOT_FOUND' | 'VALIDATION' | 'SOLD_OUT' | 'CHECKIN_PASSED'
 
 export class ApiError extends Error {

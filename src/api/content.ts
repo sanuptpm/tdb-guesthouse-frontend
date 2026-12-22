@@ -130,6 +130,47 @@ export function createAnnouncements(today: string): Announcement[] {
       ),
     },
     {
+      id: 'AN-7',
+      publishedOn: addDays(today, -2),
+      priority: 'info',
+      guestHouseId: 'sannidhanam',
+      title: text('Cloak room hours', 'ക്ലോക്ക് റൂം സമയം'),
+      body: text(
+        'The Sannidhanam cloak room is open from 03:00 to 23:00.',
+        'സന്നിധാനത്തെ ക്ലോക്ക് റൂം പുലർച്ചെ 3 മുതൽ രാത്രി 11 വരെ പ്രവർത്തിക്കും.',
+      ),
+    },
+    {
+      id: 'AN-6',
+      publishedOn: addDays(today, -3),
+      priority: 'important',
+      guestHouseId: null,
+      title: text('Carry a photo ID', 'ഫോട്ടോ ഐഡി കൈവശം വയ്ക്കുക'),
+      body: text(
+        'Check-in needs a photo ID with the same name as the booking.',
+        'ചെക്ക്-ഇൻ ചെയ്യാൻ ബുക്കിംഗിലെ അതേ പേരുള്ള ഫോട്ടോ ഐഡി വേണം.',
+      ),
+    },
+    {
+      id: 'AN-5',
+      publishedOn: addDays(today, -5),
+      priority: 'info',
+      guestHouseId: 'pamba',
+      title: text('Free drinking water at Pamba', 'പമ്പയിൽ സൗജന്യ കുടിവെള്ളം'),
+      body: text(
+        'Drinking water counters are open along the trek route.',
+        'മലകയറ്റ പാതയിൽ കുടിവെള്ള കൗണ്ടറുകൾ പ്രവർത്തിക്കുന്നു.',
+      ),
+    },
+    {
+      id: 'AN-4',
+      publishedOn: addDays(today, -6),
+      priority: 'info',
+      guestHouseId: 'ettumanoor',
+      title: text('Annadanam timings', 'അന്നദാന സമയം'),
+      body: text('Free meals are served from 11:30 to 14:00.', 'രാവിലെ 11:30 മുതൽ ഉച്ചയ്ക്ക് 2 വരെ സൗജന്യ ഭക്ഷണം.'),
+    },
+    {
       id: 'AN-1',
       publishedOn: addDays(today, -4),
       priority: 'info',

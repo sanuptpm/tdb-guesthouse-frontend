@@ -14,9 +14,9 @@ async function lookUp(user: UserEvent, phone: string) {
 }
 
 /** The seeded upcoming booking: Ettumanoor, night 5, 2 × Double Room. */
-const upcoming = () => screen.getByRole('article', { name: 'Ettumanoor Guest House' })
+const upcoming = () => screen.getByRole('article', { name: /^Ettumanoor Guest House/ })
 /** The seeded booking for tonight at Sannidhanam, whose check-in has passed. */
-const tonight = () => screen.getByRole('article', { name: 'Sannidhanam Guest House' })
+const tonight = () => screen.getByRole('article', { name: /^Sannidhanam Guest House/ })
 
 async function ettumanoorDoubleLeft() {
   configureApi({ failureRate: 0, minDelayMs: 0, maxDelayMs: 0 })
@@ -24,12 +24,47 @@ async function ettumanoorDoubleLeft() {
 }
 
 describe('MyBookings', () => {
+  it('pages through bookings and can cancel one on a later page', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<MyBookings />)
+    await lookUp(user, SEED_PHONE)
+    expect(await screen.findByText('Showing 1–3 of 5')).toBeInTheDocument()
+
+    const pages = screen.getByRole('navigation', { name: 'Booking pages' })
+    await user.click(within(pages).getByRole('button', { name: 'Page 2' }))
+    const summary = await screen.findByText('Showing 4–5 of 5')
+    expect(summary).toHaveFocus()
+    expect(screen.getAllByRole('article')).toHaveLength(2)
+
+    // Pamba, night 6: cancel it; the optimistic update targets page 2's cached list.
+    configureApi({ minDelayMs: 1000, maxDelayMs: 1000 })
+    const pamba = screen.getByRole('article', { name: /^Pamba Guest House/ })
+    await user.click(within(pamba).getByRole('button', { name: 'Cancel booking' }))
+    await user.click(within(pamba).getByRole('button', { name: 'Yes, cancel' }))
+    expect(await within(pamba).findByText('Cancelled', {}, { timeout: 200 })).toBeInTheDocument()
+  })
+
+  it('starts a new lookup on the first page', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<MyBookings />)
+    await lookUp(user, SEED_PHONE)
+    await user.click(
+      within(await screen.findByRole('navigation', { name: 'Booking pages' })).getByRole('button', { name: 'Next' }),
+    )
+    await screen.findByText('Showing 4–5 of 5')
+
+    await user.clear(screen.getByLabelText('Phone number'))
+    await lookUp(user, SEED_PHONE)
+    expect(await screen.findByText('Showing 1–3 of 5')).toBeInTheDocument()
+  })
+
   it("shows a devotee's bookings with guest house, night, room type, rooms and status", async () => {
     const user = userEvent.setup()
     renderWithProviders(<MyBookings />)
     await lookUp(user, '+91 98765 43210')
 
-    expect(await screen.findAllByRole('article')).toHaveLength(2)
+    // Page 1 of the seeded phone's 5 bookings, 3 per page, in night order.
+    expect(await screen.findAllByRole('article')).toHaveLength(3)
     const booking = within(upcoming())
     expect(booking.getByText(formatNight(nights[4]))).toBeInTheDocument()
     expect(booking.getByText('Double Room')).toBeInTheDocument()

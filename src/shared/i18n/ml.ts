@@ -15,6 +15,13 @@ export const ml: Translation = {
   pageCrashed: 'ഈ പേജിൽ എന്തോ പിശക് സംഭവിച്ചു.',
   reloadPage: 'പേജ് വീണ്ടും ലോഡ് ചെയ്യുക',
 
+  previousPage: 'മുമ്പത്തേത്',
+  nextPage: 'അടുത്തത്',
+  goToPage: 'പേജ് {{page}}',
+  showingRange: '{{total}}-ൽ {{from}}–{{to}} കാണിക്കുന്നു',
+  bookingPages: 'ബുക്കിംഗ് പേജുകൾ',
+  noticePages: 'അറിയിപ്പ് പേജുകൾ',
+
   findRoom: 'മുറി കണ്ടെത്തുക',
   guestHouse: 'ഗസ്റ്റ് ഹൗസ്',
   loadingGuestHouses: 'ഗസ്റ്റ് ഹൗസുകൾ ലോഡ് ചെയ്യുന്നു…',
