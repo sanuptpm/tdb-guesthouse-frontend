@@ -71,7 +71,7 @@ describe('Published room and temple information', () => {
     // Quiet failure: no alert interrupts the booking flow.
     for (const alert of screen.queryAllByRole('alert')) expect(alert).toBeEmptyDOMElement()
 
-    await user.click(screen.getByRole('radio', { name: /double room/i }))
+    await user.click(await screen.findByRole('radio', { name: /double room/i }))
     await user.type(screen.getByLabelText('Name'), 'Arjun Menon')
     await user.type(screen.getByLabelText('Phone number'), '9123456789')
     await user.click(screen.getByRole('button', { name: 'Book' }))
