@@ -1,45 +1,44 @@
-import { useMemo, useState } from 'react'
-import type { Booking } from '../../api'
+import { useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { upcomingNights } from '../../api/time'
 import { Select } from '../../components/Select'
-import { BookingForm } from '../booking/BookingForm'
 import { errorMessage, formatNight } from '../../lib/format'
-import { useNow } from '../../lib/useNow'
-import { useGetGuestHousesQuery, useGetRoomsQuery } from '../../store/apiSlice'
-import { BOOKING_WINDOW_NIGHTS, roomAvailability } from './availability'
-import { RoomList } from './RoomList'
+import { useGetGuestHousesQuery } from '../../store/apiSlice'
+import { BOOKING_WINDOW_NIGHTS } from './availability'
+import { NightRooms } from './NightRooms'
 
 export function RoomSearch() {
   const nights = useMemo(() => upcomingNights(BOOKING_WINDOW_NIGHTS), [])
-  const [guestHouseId, setGuestHouseId] = useState('')
-  const [date, setDate] = useState(nights[0])
-  const [selectedRoomTypeId, setSelectedRoomTypeId] = useState<string | null>(null)
-  const [lastBooking, setLastBooking] = useState<Booking | null>(null)
-  const now = useNow()
-
+  // The URL is the single source of truth for the selection, so it survives a
+  // refresh and can be shared: /?house=sannidhanam&night=2026-12-27
+  const [searchParams, setSearchParams] = useSearchParams()
   const guestHouses = useGetGuestHousesQuery()
-  const rooms = useGetRoomsQuery({ guestHouseId, date }, { skip: !guestHouseId })
-  // `currentData` is only ever the result for the current arguments, never a previous selection's.
-  const roomList = rooms.currentData
-  const selectedRoom = roomList?.find((r) => r.id === selectedRoomTypeId)
-  const canBookSelected = selectedRoom !== undefined && roomAvailability(selectedRoom, now) === 'available'
-  const houseName = guestHouses.data?.find((h) => h.id === guestHouseId)?.name ?? ''
 
-  function changeGuestHouse(id: string) {
-    setGuestHouseId(id)
-    setSelectedRoomTypeId(null)
-    setLastBooking(null)
-  }
+  // Shared links can be stale or hand-edited. Fall back to safe values instead of
+  // failing, and tell the devotee. The URL is left as is until they choose again,
+  // so no extra history entry is created.
+  const nightParam = searchParams.get('night')
+  const nightIsValid = nightParam === null || nights.includes(nightParam)
+  const date = nightParam !== null && nightIsValid ? nightParam : nights[0]
 
-  function changeNight(night: string) {
-    setDate(night)
-    setSelectedRoomTypeId(null)
-    setLastBooking(null)
-  }
+  const houseParam = searchParams.get('house') ?? ''
+  const houseIsUnknown =
+    houseParam !== '' &&
+    guestHouses.data !== undefined &&
+    !guestHouses.data.some((h) => h.id === houseParam)
+  // While guest houses are still loading, trust the link so rooms load in parallel.
+  // If the house turns out not to exist, NightRooms hides its NOT_FOUND error and
+  // the notice below explains it once the list arrives.
+  const guestHouseId = houseIsUnknown ? '' : houseParam
 
-  function selectRoomType(id: string) {
-    setSelectedRoomTypeId(id)
-    setLastBooking(null)
+  const guestHouseName = guestHouses.data?.find((h) => h.id === guestHouseId)?.name ?? ''
+
+  /** Write the selection to the URL. This pushes a history entry, so Back returns to the previous one. */
+  function select(house: string, night: string) {
+    const next = new URLSearchParams()
+    if (house) next.set('house', house)
+    next.set('night', night)
+    setSearchParams(next)
   }
 
   return (
@@ -56,7 +55,7 @@ export function RoomSearch() {
           <Select
             id="guest-house"
             value={guestHouseId}
-            onChange={(e) => changeGuestHouse(e.target.value)}
+            onChange={(e) => select(e.target.value, date)}
             disabled={!guestHouses.data}
           >
             <option value="">{guestHouses.isLoading ? 'Loading guest houses…' : 'Select a guest house'}</option>
@@ -72,7 +71,7 @@ export function RoomSearch() {
           <label htmlFor="night" className="font-medium">
             Night
           </label>
-          <Select id="night" value={date} onChange={(e) => changeNight(e.target.value)}>
+          <Select id="night" value={date} onChange={(e) => select(guestHouseId, e.target.value)}>
             {nights.map((night, i) => (
               <option key={night} value={night}>
                 {formatNight(night)}
@@ -82,6 +81,18 @@ export function RoomSearch() {
           </Select>
         </div>
       </div>
+
+      {!nightIsValid && (
+        <p role="status" className="rounded border border-amber-300 bg-amber-50 p-3 text-amber-900">
+          The night in this link can't be booked any more. Only tonight and the next {BOOKING_WINDOW_NIGHTS - 1}{' '}
+          nights are open, so we're showing tonight.
+        </p>
+      )}
+      {houseIsUnknown && (
+        <p role="status" className="rounded border border-amber-300 bg-amber-50 p-3 text-amber-900">
+          We couldn't find the guest house in this link. Please choose one.
+        </p>
+      )}
 
       {guestHouses.isError && (
         <div role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
@@ -93,40 +104,15 @@ export function RoomSearch() {
       )}
       {guestHouses.data?.length === 0 && <p>No guest houses are available right now.</p>}
 
-      {!guestHouseId ? (
-        <p className="text-gray-700">Choose a guest house to see its rooms.</p>
-      ) : rooms.isError ? (
-        <div role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
-          Couldn't load rooms. {errorMessage(rooms.error)}{' '}
-          <button type="button" className="font-medium underline" onClick={() => rooms.refetch()}>
-            Retry
-          </button>
-        </div>
-      ) : !roomList ? (
-        <p role="status">Loading rooms…</p>
-      ) : roomList.length === 0 ? (
-        <p>No rooms are listed for this night.</p>
-      ) : (
-        <RoomList
-          rooms={roomList}
-          selectedRoomTypeId={selectedRoomTypeId}
-          onSelect={selectRoomType}
-          now={now}
+      {guestHouseId ? (
+        <NightRooms
+          key={`${guestHouseId}|${date}`}
+          guestHouseId={guestHouseId}
+          guestHouseName={guestHouseName}
+          date={date}
         />
-      )}
-
-      {lastBooking && (
-        <div role="status" className="rounded border border-green-300 bg-green-50 p-3 text-green-900">
-          <p className="font-semibold">Booking confirmed. Booking ID {lastBooking.id}.</p>
-          <p>
-            {lastBooking.rooms} × {selectedRoom?.name ?? 'room'} at {houseName} for the night of{' '}
-            {formatNight(lastBooking.date)}.
-          </p>
-        </div>
-      )}
-
-      {selectedRoom && canBookSelected && (
-        <BookingForm key={selectedRoom.id} room={selectedRoom} onBooked={setLastBooking} />
+      ) : (
+        <p className="text-gray-700">Choose a guest house to see its rooms.</p>
       )}
     </section>
   )

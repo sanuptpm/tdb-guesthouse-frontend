@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { configureApi, getBookings } from '../../api'
 import { upcomingNights } from '../../api/time'
-import { renderWithStore } from '../../test/render'
+import { renderWithProviders } from '../../test/render'
 import { BOOKING_WINDOW_NIGHTS } from './availability'
 import { RoomSearch } from './RoomSearch'
 
@@ -26,7 +26,7 @@ async function fillForm(user: UserEvent, rooms: string) {
 describe('RoomSearch', () => {
   it("shows the night's room types with check-in time and remaining rooms", async () => {
     const user = userEvent.setup()
-    renderWithStore(<RoomSearch />)
+    renderWithProviders(<RoomSearch />)
     await choose(user, 'sannidhanam', nights[1])
 
     const double = await screen.findByRole('radio', { name: /double room/i })
@@ -37,7 +37,7 @@ describe('RoomSearch', () => {
 
   it('booking 2 rooms of a type with 8 remaining shows 6 remaining afterwards', async () => {
     const user = userEvent.setup()
-    renderWithStore(<RoomSearch />)
+    renderWithProviders(<RoomSearch />)
     await choose(user, 'sannidhanam', nights[1])
     await user.click(await screen.findByRole('radio', { name: /double room/i }))
     await fillForm(user, '2')
@@ -53,7 +53,7 @@ describe('RoomSearch', () => {
 
   it('does not allow booking more rooms than remain', async () => {
     const user = userEvent.setup()
-    renderWithStore(<RoomSearch />)
+    renderWithProviders(<RoomSearch />)
     await choose(user, 'sannidhanam', nights[1])
     await user.click(await screen.findByRole('radio', { name: /double room/i }))
     await fillForm(user, '9')
@@ -66,7 +66,7 @@ describe('RoomSearch', () => {
 
   it('disables fully booked room types', async () => {
     const user = userEvent.setup()
-    renderWithStore(<RoomSearch />)
+    renderWithProviders(<RoomSearch />)
     await choose(user, 'sannidhanam', nights[2])
 
     const double = await screen.findByRole('radio', { name: /double room/i })
@@ -76,7 +76,7 @@ describe('RoomSearch', () => {
 
   it('disables room types whose check-in time has passed', async () => {
     const user = userEvent.setup()
-    renderWithStore(<RoomSearch />)
+    renderWithProviders(<RoomSearch />)
     await choose(user, 'sannidhanam', nights[0])
 
     const fieldset = await screen.findByRole('group', { name: 'Room type' })
@@ -88,7 +88,7 @@ describe('RoomSearch', () => {
 
   it('shows an error with a retry when loading rooms fails', async () => {
     const user = userEvent.setup()
-    renderWithStore(<RoomSearch />)
+    renderWithProviders(<RoomSearch />)
     await waitFor(() => expect(screen.getByLabelText('Guest house')).toBeEnabled())
 
     configureApi({ failureRate: 1 })
