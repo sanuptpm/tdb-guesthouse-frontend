@@ -1,12 +1,18 @@
 export interface ApiConfig {
   /** Probability (0–1) that a call fails with a network error. */
   failureRate: number
+  /**
+   * Share (0–1) of failed write calls that fail *after* the server has applied them,
+   * i.e. the request arrived but the response was lost on the way back.
+   */
+  lostResponseShare: number
   minDelayMs: number
   maxDelayMs: number
 }
 
 export const DEFAULT_API_CONFIG: Readonly<ApiConfig> = {
   failureRate: 0.2,
+  lostResponseShare: 0.5,
   minDelayMs: 200,
   maxDelayMs: 1500,
 }

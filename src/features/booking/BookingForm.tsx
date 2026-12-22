@@ -51,6 +51,7 @@ export function BookingForm({ room, onBooked }: BookingFormProps) {
         name: values.name.trim(),
         phone: normalizePhone(values.phone),
         rooms: Number(values.rooms),
+        idempotencyKey: crypto.randomUUID(),
       }).unwrap()
       setValues(EMPTY_VALUES)
       onBooked(booking)

@@ -7,6 +7,8 @@ export interface Db {
   rooms: RoomType[]
   bookings: Booking[]
   nextBookingNumber: number
+  /** idempotencyKey → booking id, for bookings already created. */
+  bookingIdsByIdempotencyKey: Record<string, string>
 }
 
 export let db: Db = createSeedDb()

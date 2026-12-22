@@ -13,6 +13,7 @@ function request(overrides: Partial<BookingRequest> = {}): BookingRequest {
     name: 'Arjun Menon',
     phone: '9123456789',
     rooms: 2,
+    idempotencyKey: crypto.randomUUID(),
     ...overrides,
   }
 }

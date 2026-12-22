@@ -9,25 +9,45 @@ function randomDelayMs(): number {
   return minDelayMs + Math.random() * (maxDelayMs - minDelayMs)
 }
 
+const networkError = () => new ApiError('NETWORK', 'Network error. Please try again.')
+
 /**
  * Run an operation like a call over an unreliable network: after a random delay,
  * fail at the configured rate, otherwise run it. Results are deep copies, so
  * callers can never mutate the stored data.
+ *
+ * For writes (`canLoseResponse`), some failures happen after the operation has
+ * been applied: the server did the work but the client still sees an error.
  */
-function simulate<T>(operation: () => T): Promise<T> {
+function simulate<T>(operation: () => T, { canLoseResponse = false } = {}): Promise<T> {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
-      if (Math.random() < apiConfig.failureRate) {
-        reject(new ApiError('NETWORK', 'Network error. Please try again.'))
+      const fails = Math.random() < apiConfig.failureRate
+      const loseResponse = fails && canLoseResponse && Math.random() < apiConfig.lostResponseShare
+      if (fails && !loseResponse) {
+        reject(networkError())
         return
       }
       try {
-        resolve(structuredClone(operation()))
+        const result = structuredClone(operation())
+        if (loseResponse) reject(networkError())
+        else resolve(result)
       } catch (error) {
         reject(error)
       }
     }, randomDelayMs())
   })
+}
+
+function sameBookingDetails(booking: Booking, request: BookingRequest): boolean {
+  return (
+    booking.guestHouseId === request.guestHouseId &&
+    booking.roomTypeId === request.roomTypeId &&
+    booking.date === request.date &&
+    booking.rooms === request.rooms &&
+    booking.name === request.name.trim() &&
+    booking.phone === normalizePhone(request.phone)
+  )
 }
 
 function findRoomType(roomTypeId: string): RoomType {
@@ -51,6 +71,20 @@ export function getRooms(guestHouseId: string, date: string): Promise<RoomType[]
 
 export function createBooking(request: BookingRequest): Promise<Booking> {
   return simulate(() => {
+    if (!request.idempotencyKey) {
+      throw new ApiError('VALIDATION', 'Missing idempotency key.')
+    }
+    // A retry of a request the server already handled: return the original booking
+    // instead of booking again (even if rooms have since sold out or check-in passed).
+    const existingId = db.bookingIdsByIdempotencyKey[request.idempotencyKey]
+    if (existingId) {
+      const existing = db.bookings.find((b) => b.id === existingId)!
+      if (!sameBookingDetails(existing, request)) {
+        throw new ApiError('VALIDATION', 'This request key was already used for a different booking.')
+      }
+      return existing
+    }
+
     const roomType = findRoomType(request.roomTypeId)
     if (roomType.guestHouseId !== request.guestHouseId || roomType.date !== request.date) {
       throw new ApiError('NOT_FOUND', 'This room type is not available at that guest house on that night.')
@@ -88,8 +122,9 @@ export function createBooking(request: BookingRequest): Promise<Booking> {
       createdAt: new Date().toISOString(),
     }
     db.bookings.push(booking)
+    db.bookingIdsByIdempotencyKey[request.idempotencyKey] = booking.id
     return booking
-  })
+  }, { canLoseResponse: true })
 }
 
 export function getBookings(phone: string): Promise<Booking[]> {
