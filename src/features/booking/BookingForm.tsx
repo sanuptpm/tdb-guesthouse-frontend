@@ -28,10 +28,14 @@ export function BookingForm({ room, onBooked }: BookingFormProps) {
   // Set synchronously on submit. `isBooking` only updates after a re-render, so a
   // second tap in the same moment would get past a check on state alone.
   const inFlight = useRef(false)
+  // One key per booking attempt. Kept across retries so the server can recognise a
+  // retry of a request that already reached it; replaced once the details change.
+  const attemptKey = useRef<string | null>(null)
   const maxRooms = maxBookableRooms(room.remainingRooms)
 
   function update(field: keyof BookingFormValues, value: string) {
     setValues((prev) => ({ ...prev, [field]: value }))
+    attemptKey.current = null
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -42,6 +46,7 @@ export function BookingForm({ room, onBooked }: BookingFormProps) {
     setErrors(validationErrors)
     if (Object.keys(validationErrors).length > 0) return
 
+    attemptKey.current ??= crypto.randomUUID()
     inFlight.current = true
     try {
       const booking = await createBooking({
@@ -51,12 +56,13 @@ export function BookingForm({ room, onBooked }: BookingFormProps) {
         name: values.name.trim(),
         phone: normalizePhone(values.phone),
         rooms: Number(values.rooms),
-        idempotencyKey: crypto.randomUUID(),
+        idempotencyKey: attemptKey.current,
       }).unwrap()
+      attemptKey.current = null
       setValues(EMPTY_VALUES)
       onBooked(booking)
     } catch (error) {
-      // Keep what the devotee typed so they can try again.
+      // Keep what the devotee typed (and the attempt key) so they can try again.
       setSubmitError(errorMessage(error))
     } finally {
       inFlight.current = false
