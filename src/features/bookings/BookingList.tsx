@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { BookingSummary } from '../../api'
 import { isCheckInPassed } from '../../api/time'
+import { useT } from '../../i18n'
 import { errorMessage, formatCheckInTime, formatNight } from '../../lib/format'
 import { useNow } from '../../lib/useNow'
 import { useCancelBookingMutation } from '../../store/apiSlice'
@@ -25,11 +26,14 @@ export function BookingList({ bookings, phone }: BookingListProps) {
 }
 
 function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: string; now: Date }) {
+  const t = useT()
   const [confirming, setConfirming] = useState(false)
   const [cancelError, setCancelError] = useState<string | null>(null)
   const [cancelBooking] = useCancelBookingMutation()
   const headingId = `booking-${booking.id}`
   const checkInPassed = isCheckInPassed(booking.date, booking.checkInTime, now)
+  const night = formatNight(booking.date, t.locale)
+  const checkInTime = formatCheckInTime(booking.date, booking.checkInTime, t.locale)
 
   // The button a keyboard user pressed disappears after each step, so focus is moved
   // on purpose (after the re-render) instead of falling back to the top of the page.
@@ -64,7 +68,7 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
       await cancelBooking({ bookingId: booking.id, phone }).unwrap()
     } catch (error) {
       // The update has been rolled back; say so, so nobody believes it was cancelled.
-      setCancelError(`Couldn't cancel this booking. It is still confirmed. ${errorMessage(error)}`)
+      setCancelError(`${t.cancelFailed} ${errorMessage(error, t)}`)
     }
   }
 
@@ -76,21 +80,21 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
         </h3>
         {/* A live region: screen readers announce "Cancelled", and "Confirmed" after a rollback. */}
         <span role="status">
-          <span className="sr-only">Status: </span>
+          <span className="sr-only">{t.status} </span>
           <StatusBadge status={booking.status} />
         </span>
       </div>
 
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        <dt className="text-gray-700">Night</dt>
-        <dd>{formatNight(booking.date)}</dd>
-        <dt className="text-gray-700">Check-in</dt>
-        <dd>{formatCheckInTime(booking.date, booking.checkInTime)}</dd>
-        <dt className="text-gray-700">Room type</dt>
+        <dt className="text-gray-700">{t.night}</dt>
+        <dd>{night}</dd>
+        <dt className="text-gray-700">{t.checkIn}</dt>
+        <dd>{checkInTime}</dd>
+        <dt className="text-gray-700">{t.roomType}</dt>
         <dd>{booking.roomTypeName}</dd>
-        <dt className="text-gray-700">Rooms</dt>
+        <dt className="text-gray-700">{t.roomsBooked}</dt>
         <dd>{booking.rooms}</dd>
-        <dt className="text-gray-700">Booking ID</dt>
+        <dt className="text-gray-700">{t.bookingId}</dt>
         <dd>{booking.id}</dd>
       </dl>
 
@@ -102,22 +106,21 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
 
       {booking.status === 'confirmed' && checkInPassed && (
         <p className="mt-3 text-sm font-medium text-gray-800">
-          Can't be cancelled: check-in time ({formatCheckInTime(booking.date, booking.checkInTime)},{' '}
-          {formatNight(booking.date)}) has passed.
+          {t.cannotCancel(checkInTime, night)}
         </p>
       )}
 
       {booking.status === 'confirmed' && !checkInPassed && (
         <div className="mt-3">
           {confirming ? (
-            <div role="group" aria-label="Confirm cancellation" className="flex flex-wrap items-center gap-2">
-              <span className="font-medium">Cancel this booking?</span>
+            <div role="group" aria-label={t.confirmCancellation} className="flex flex-wrap items-center gap-2">
+              <span className="font-medium">{t.cancelQuestion}</span>
               <button
                 type="button"
                 onClick={confirmCancel}
                 className="rounded bg-red-700 px-3 py-1 font-semibold text-white hover:bg-red-800"
               >
-                Yes, cancel
+                {t.yesCancel}
               </button>
               <button
                 ref={keepButtonRef}
@@ -125,7 +128,7 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
                 onClick={keepBooking}
                 className="rounded border border-gray-400 px-3 py-1 font-medium hover:bg-gray-100"
               >
-                No, keep it
+                {t.noKeep}
               </button>
             </div>
           ) : (
@@ -135,7 +138,7 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
               onClick={askToConfirm}
               className="rounded border border-red-700 px-3 py-1 font-medium text-red-800 hover:bg-red-50"
             >
-              Cancel booking
+              {t.cancelBooking}
             </button>
           )}
         </div>
@@ -145,9 +148,10 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
 }
 
 function StatusBadge({ status }: { status: BookingSummary['status'] }) {
+  const t = useT()
   return status === 'confirmed' ? (
-    <span className="rounded bg-green-100 px-2 py-0.5 text-sm font-medium text-green-900">Confirmed</span>
+    <span className="rounded bg-green-100 px-2 py-0.5 text-sm font-medium text-green-900">{t.confirmed}</span>
   ) : (
-    <span className="rounded bg-gray-200 px-2 py-0.5 text-sm font-medium text-gray-800">Cancelled</span>
+    <span className="rounded bg-gray-200 px-2 py-0.5 text-sm font-medium text-gray-800">{t.cancelled}</span>
   )
 }

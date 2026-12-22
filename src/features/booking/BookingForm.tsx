@@ -1,5 +1,6 @@
 import { cloneElement, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactElement } from 'react'
 import type { Booking, RoomType } from '../../api'
+import { useT } from '../../i18n'
 import { errorMessage } from '../../lib/format'
 import {
   maxBookableRooms,
@@ -23,6 +24,7 @@ const EMPTY_VALUES: BookingFormValues = { name: '', phone: '', rooms: '1' }
 const inputClass = 'mt-1 block w-full rounded border border-gray-400 p-2 aria-[invalid=true]:border-red-600'
 
 export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
+  const t = useT()
   const [values, setValues] = useState<BookingFormValues>(EMPTY_VALUES)
   const [errors, setErrors] = useState<BookingFormErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -54,6 +56,7 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
     const validationErrors = validateBookingForm(
       values,
       retryKey !== undefined ? Number.POSITIVE_INFINITY : room.remainingRooms,
+      t,
     )
     setErrors(validationErrors)
     if (Object.keys(validationErrors).length > 0) return
@@ -75,7 +78,7 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
       onBooked(booking)
     } catch (error) {
       // Keep what the devotee typed, and the key for these details, so they can try again.
-      setSubmitError(errorMessage(error))
+      setSubmitError(errorMessage(error, t))
       setFailedAttemptKeys((prev) => ({ ...prev, [details]: idempotencyKey }))
     } finally {
       inFlight.current = false
@@ -84,9 +87,9 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded border border-gray-300 bg-white p-4">
-      <h3 className="text-lg font-semibold">Book {room.name}</h3>
+      <h3 className="text-lg font-semibold">{t.bookRoomType(room.name)}</h3>
 
-      <Field id="booking-name" label="Name" error={errors.name}>
+      <Field id="booking-name" label={t.name} error={errors.name}>
         <input
           type="text"
           autoComplete="name"
@@ -97,7 +100,7 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         />
       </Field>
 
-      <Field id="booking-phone" label="Phone number" hint="10-digit mobile number" error={errors.phone}>
+      <Field id="booking-phone" label={t.phone} hint={t.phoneHint} error={errors.phone}>
         <input
           type="tel"
           inputMode="tel"
@@ -108,7 +111,7 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         />
       </Field>
 
-      <Field id="booking-rooms" label="Number of rooms" hint={`1 to ${maxRooms}`} error={errors.rooms}>
+      <Field id="booking-rooms" label={t.rooms} hint={t.roomsHint(maxRooms)} error={errors.rooms}>
         <input
           type="number"
           inputMode="numeric"
@@ -123,12 +126,12 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
 
       {submitError && (
         <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
-          Booking failed. {submitError}
+          {t.bookingFailed} {submitError}
         </p>
       )}
 
       {!canSubmit && (
-        <p className="text-sm font-medium text-red-700">This room type can't be booked any more.</p>
+        <p className="text-sm font-medium text-red-700">{t.roomNoLongerBookable}</p>
       )}
 
       <button
@@ -136,7 +139,7 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         disabled={isBooking || !canSubmit}
         className="rounded bg-orange-700 px-4 py-2 font-semibold text-white hover:bg-orange-800 disabled:cursor-not-allowed disabled:bg-orange-400"
       >
-        {isBooking ? 'Booking…' : 'Book'}
+        {isBooking ? t.booking : t.book}
       </button>
     </form>
   )

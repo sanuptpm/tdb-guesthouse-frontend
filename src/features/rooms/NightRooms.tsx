@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Booking } from '../../api'
+import { useT } from '../../i18n'
 import { errorMessage, formatNight } from '../../lib/format'
 import { useNow } from '../../lib/useNow'
 import { useGetRoomsQuery } from '../../store/apiSlice'
@@ -23,6 +24,7 @@ interface NightRoomsProps {
  * (including browser Back/Forward) starts with no room type selected.
  */
 export function NightRooms({ guestHouseId, guestHouseName, date }: NightRoomsProps) {
+  const t = useT()
   const [selectedRoomTypeId, setSelectedRoomTypeId] = useState<string | null>(null)
   const [lastBooking, setLastBooking] = useState<Booking | null>(null)
   const now = useNow()
@@ -47,25 +49,29 @@ export function NightRooms({ guestHouseId, guestHouseName, date }: NightRoomsPro
     <>
       {rooms.isError ? (
         <div role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
-          Couldn't load rooms. {errorMessage(rooms.error)}{' '}
+          {t.loadRoomsFailed} {errorMessage(rooms.error, t)}{' '}
           <button type="button" className="font-medium underline" onClick={() => rooms.refetch()}>
-            Retry
+            {t.retry}
           </button>
         </div>
       ) : !roomList ? (
-        <p role="status">Loading rooms…</p>
+        <p role="status">{t.loadingRooms}</p>
       ) : roomList.length === 0 ? (
-        <p>No rooms are listed for this night.</p>
+        <p>{t.noRooms}</p>
       ) : (
         <RoomList rooms={roomList} selectedRoomTypeId={selectedRoomTypeId} onSelect={selectRoomType} now={now} />
       )}
 
       {lastBooking && (
         <div role="status" className="rounded border border-green-300 bg-green-50 p-3 text-green-900">
-          <p className="font-semibold">Booking confirmed. Booking ID {lastBooking.id}.</p>
+          <p className="font-semibold">{t.bookingConfirmed(lastBooking.id)}</p>
           <p>
-            {lastBooking.rooms} × {selectedRoom?.name ?? 'room'} at {guestHouseName} for the night of{' '}
-            {formatNight(lastBooking.date)}.
+            {t.bookingSummary(
+              lastBooking.rooms,
+              selectedRoom?.name ?? '',
+              guestHouseName,
+              formatNight(lastBooking.date, t.locale),
+            )}
           </p>
         </div>
       )}

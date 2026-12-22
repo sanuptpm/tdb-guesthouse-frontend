@@ -1,4 +1,5 @@
 import type { RoomType } from '../../api'
+import { useT } from '../../i18n'
 import { formatCheckInTime } from '../../lib/format'
 import { roomAvailability } from './availability'
 
@@ -9,15 +10,12 @@ interface RoomListProps {
   now: Date
 }
 
-const UNAVAILABLE_REASON = {
-  'sold-out': 'Fully booked',
-  'checkin-passed': 'Check-in time has passed',
-} as const
-
 export function RoomList({ rooms, selectedRoomTypeId, onSelect, now }: RoomListProps) {
+  const t = useT()
+  const unavailableReason = { 'sold-out': t.fullyBooked, 'checkin-passed': t.checkInPassed }
   return (
     <fieldset className="space-y-2">
-      <legend className="mb-2 font-semibold">Room type</legend>
+      <legend className="mb-2 font-semibold">{t.roomType}</legend>
       {rooms.map((room) => {
         const availability = roomAvailability(room, now)
         const disabled = availability !== 'available'
@@ -42,12 +40,14 @@ export function RoomList({ rooms, selectedRoomTypeId, onSelect, now }: RoomListP
             />
             <span className="flex-1">
               <span className="block font-medium">{room.name}</span>
-              <span className="block text-sm">Check-in {formatCheckInTime(room.date, room.checkInTime)}</span>
               <span className="block text-sm">
-                {room.remainingRooms} of {room.totalRooms} rooms left
+                {t.checkInAt(formatCheckInTime(room.date, room.checkInTime, t.locale))}
+              </span>
+              <span className="block text-sm">
+                {t.roomsLeft(room.remainingRooms, room.totalRooms)}
               </span>
               {disabled && (
-                <span className="block text-sm font-medium text-red-700">{UNAVAILABLE_REASON[availability]}</span>
+                <span className="block text-sm font-medium text-red-700">{unavailableReason[availability]}</span>
               )}
             </span>
           </label>
