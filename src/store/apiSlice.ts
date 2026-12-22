@@ -1,0 +1,52 @@
+import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react'
+import * as mockApi from '../api'
+import { ApiError, type ApiErrorCode, type Booking, type BookingRequest, type GuestHouse, type RoomType } from '../api'
+
+/** Plain, serialisable error kept in the Redux store (class instances are not). */
+export interface ApiErrorPayload {
+  code: ApiErrorCode | 'UNKNOWN'
+  message: string
+}
+
+function toErrorPayload(error: unknown): ApiErrorPayload {
+  if (error instanceof ApiError) return { code: error.code, message: error.message }
+  return { code: 'UNKNOWN', message: 'Something went wrong. Please try again.' }
+}
+
+/** Adapt a mock API promise to RTK Query's `{ data } | { error }` result. */
+async function run<T>(call: () => Promise<T>): Promise<{ data: T } | { error: ApiErrorPayload }> {
+  try {
+    return { data: await call() }
+  } catch (error) {
+    return { error: toErrorPayload(error) }
+  }
+}
+
+export interface RoomsArgs {
+  guestHouseId: string
+  date: string
+}
+
+const roomsTagId = ({ guestHouseId, date }: RoomsArgs) => `${guestHouseId}|${date}`
+
+export const api = createApi({
+  reducerPath: 'api',
+  baseQuery: fakeBaseQuery<ApiErrorPayload>(),
+  tagTypes: ['Rooms', 'Bookings'],
+  endpoints: (build) => ({
+    getGuestHouses: build.query<GuestHouse[], void>({
+      queryFn: () => run(() => mockApi.getGuestHouses()),
+    }),
+    getRooms: build.query<RoomType[], RoomsArgs>({
+      queryFn: ({ guestHouseId, date }) => run(() => mockApi.getRooms(guestHouseId, date)),
+      providesTags: (_result, _error, args) => [{ type: 'Rooms', id: roomsTagId(args) }],
+    }),
+    createBooking: build.mutation<Booking, BookingRequest>({
+      queryFn: (request) => run(() => mockApi.createBooking(request)),
+      // Refetch availability even after a failure: remaining rooms may have changed.
+      invalidatesTags: (_result, _error, request) => [{ type: 'Rooms', id: roomsTagId(request) }, 'Bookings'],
+    }),
+  }),
+})
+
+export const { useGetGuestHousesQuery, useGetRoomsQuery, useCreateBookingMutation } = api
