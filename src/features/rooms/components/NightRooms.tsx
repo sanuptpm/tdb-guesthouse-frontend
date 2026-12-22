@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Booking } from '@/api'
 import { useT } from '@/shared/i18n'
+import { Spinner } from '@/shared/ui/Spinner'
 import { errorMessage, formatNight } from '@/shared/lib/format'
 import { useNow } from '@/shared/lib/useNow'
-import { useGetGuestHouseInfoQuery, useGetRoomsQuery } from '@/shared/api/baseApi'
-import { BookingForm } from '@/features/booking/components/BookingForm'
-import { roomAvailability } from '@/features/rooms/model/availability'
+import { useGetGuestHouseInfoQuery } from '@/features/guest-house-info'
+import { useGetRoomsQuery } from '../api'
+import { BookingForm } from '@/features/booking'
+import { roomAvailability } from '../model/availability'
 import { RoomList } from './RoomList'
 
 function isNotFound(error: unknown): boolean {
@@ -65,10 +67,7 @@ export function NightRooms({ guestHouseId, guestHouseName, date }: NightRoomsPro
           </button>
         </div>
       ) : !roomList ? (
-        <p role="status" className="flex items-center gap-2 text-stone-600">
-          <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-maroon-700 border-t-transparent" />
-          {t('loadingRooms')}
-        </p>
+        <Spinner label={t('loadingRooms')} />
       ) : roomList.length === 0 ? (
         <p>{t('noRooms')}</p>
       ) : (

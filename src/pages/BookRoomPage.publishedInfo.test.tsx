@@ -4,8 +4,8 @@ import { db } from '@/api/db'
 import { upcomingNights } from '@/shared/lib/time'
 import { setLanguage } from '@/shared/i18n/settingsSlice'
 import { renderWithProviders } from '@/test/render'
-import { BOOKING_WINDOW_NIGHTS } from '@/features/rooms/model/availability'
-import { RoomSearch } from '@/features/rooms/components/RoomSearch'
+import { BOOKING_WINDOW_NIGHTS } from '@/features/rooms'
+import BookRoomPage from './BookRoomPage'
 
 const nights = upcomingNights(BOOKING_WINDOW_NIGHTS)
 
@@ -18,7 +18,7 @@ async function choose(user: UserEvent, guestHouseId: string, night: string) {
 
 describe('Published room and temple information', () => {
   it('shows notices, with an important one marked', async () => {
-    renderWithProviders(<RoomSearch />)
+    renderWithProviders(<BookRoomPage />)
     const notices = screen.getByRole('region', { name: 'Notices' })
     expect(await within(notices).findByRole('heading', { name: 'Heavy rush expected at Pamba' })).toBeInTheDocument()
     expect(within(notices).getByText('Important')).toBeInTheDocument()
@@ -27,7 +27,7 @@ describe('Published room and temple information', () => {
 
   it("shows the selected guest house's temple, darshan timings, dress code and rules", async () => {
     const user = userEvent.setup()
-    renderWithProviders(<RoomSearch />)
+    renderWithProviders(<BookRoomPage />)
     await choose(user, 'ettumanoor', nights[1])
 
     const panel = screen.getByRole('region', { name: 'About Ettumanoor Guest House' })
@@ -39,7 +39,7 @@ describe('Published room and temple information', () => {
 
   it('shows what each room type offers on its card', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<RoomSearch />)
+    renderWithProviders(<BookRoomPage />)
     await choose(user, 'sannidhanam', nights[1])
 
     const family = (await screen.findByRole('radio', { name: /family room/i })).closest('label')
@@ -49,7 +49,7 @@ describe('Published room and temple information', () => {
 
   it('switches published content to Malayalam with the interface', async () => {
     const user = userEvent.setup()
-    const { store } = renderWithProviders(<RoomSearch />)
+    const { store } = renderWithProviders(<BookRoomPage />)
     await choose(user, 'ettumanoor', nights[1])
     await screen.findByText('Ettumanoor Mahadeva Temple')
 
@@ -64,7 +64,7 @@ describe('Published room and temple information', () => {
   it('still lets the devotee book when the information fails to load', async () => {
     db.guestHouseInfo = db.guestHouseInfo.filter((info) => info.guestHouseId !== 'sannidhanam')
     const user = userEvent.setup()
-    renderWithProviders(<RoomSearch />)
+    renderWithProviders(<BookRoomPage />)
     await choose(user, 'sannidhanam', nights[1])
 
     expect(await screen.findByText(/couldn't load guest house information/i)).toBeInTheDocument()

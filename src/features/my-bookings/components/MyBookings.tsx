@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useT } from '@/shared/i18n'
+import { Spinner } from '@/shared/ui/Spinner'
 import { errorMessage } from '@/shared/lib/format'
 import { isValidPhone, normalizePhone } from '@/shared/lib/validation'
-import { useGetBookingsQuery } from '@/shared/api/baseApi'
+import { useGetBookingsQuery } from '../api'
 import { BookingList } from './BookingList'
 
 export function MyBookings() {
@@ -76,10 +77,7 @@ export function MyBookings() {
           </button>
         </div>
       ) : !bookings.currentData ? (
-        <p role="status" className="flex items-center gap-2 text-stone-600">
-          <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-maroon-700 border-t-transparent" />
-          {t('loadingBookings')}
-        </p>
+        <Spinner label={t('loadingBookings')} />
       ) : bookings.currentData.length === 0 ? (
         <p className="rounded-2xl border-2 border-dashed border-stone-300 p-8 text-center text-stone-600">{t('noBookings')}</p>
       ) : (

@@ -2,7 +2,7 @@ import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { upcomingNights } from '@/shared/lib/time'
 import { renderWithProviders } from '@/test/render'
-import { BOOKING_WINDOW_NIGHTS } from '@/features/rooms/model/availability'
+import { BOOKING_WINDOW_NIGHTS } from '../model/availability'
 import { RoomSearch } from './RoomSearch'
 
 const nights = upcomingNights(BOOKING_WINDOW_NIGHTS)

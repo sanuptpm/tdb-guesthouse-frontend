@@ -4,7 +4,7 @@ import { isCheckInPassed } from '@/shared/lib/time'
 import { useT } from '@/shared/i18n'
 import { errorMessage, formatCheckInTime, formatNight } from '@/shared/lib/format'
 import { useNow } from '@/shared/lib/useNow'
-import { useCancelBookingMutation } from '@/shared/api/baseApi'
+import { useCancelBookingMutation } from '../api'
 
 interface BookingListProps {
   bookings: BookingSummary[]

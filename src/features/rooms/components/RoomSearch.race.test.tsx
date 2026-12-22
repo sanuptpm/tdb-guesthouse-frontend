@@ -4,7 +4,7 @@ import { ApiError, GUEST_HOUSES, type GuestHouse, type RoomType } from '@/api'
 import { getGuestHouses, getRooms } from '@/api/mockApi'
 import { upcomingNights } from '@/shared/lib/time'
 import { renderWithProviders } from '@/test/render'
-import { BOOKING_WINDOW_NIGHTS } from '@/features/rooms/model/availability'
+import { BOOKING_WINDOW_NIGHTS } from '../model/availability'
 import { RoomSearch } from './RoomSearch'
 
 // Replace getRooms (and optionally getGuestHouses) so each response is held until

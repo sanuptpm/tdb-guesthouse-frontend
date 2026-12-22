@@ -2,15 +2,14 @@ import { cloneElement, useRef, useState, type FormEvent, type InputHTMLAttribute
 import type { Booking, RoomType } from '@/api'
 import { useT } from '@/shared/i18n'
 import { errorMessage } from '@/shared/lib/format'
+import { NAME_MAX_LENGTH, normalizePhone } from '@/shared/lib/validation'
 import {
   maxBookableRooms,
-  NAME_MAX_LENGTH,
-  normalizePhone,
   validateBookingForm,
   type BookingFormErrors,
   type BookingFormValues,
-} from '@/shared/lib/validation'
-import { useCreateBookingMutation } from '@/shared/api/baseApi'
+} from '../model/bookingForm'
+import { useCreateBookingMutation } from '../api'
 
 interface BookingFormProps {
   room: RoomType

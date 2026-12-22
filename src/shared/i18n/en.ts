@@ -17,6 +17,9 @@ export const en = {
   navMyBookings: 'My bookings',
   language: 'Language',
   retry: 'Retry',
+  loadingPage: 'Loading…',
+  pageCrashed: 'Something went wrong on this page.',
+  reloadPage: 'Reload the page',
 
   // Room search
   findRoom: 'Find a room',

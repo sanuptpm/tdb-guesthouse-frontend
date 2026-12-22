@@ -11,6 +11,9 @@ export const ml: Translation = {
   navMyBookings: 'എന്റെ ബുക്കിംഗുകൾ',
   language: 'ഭാഷ',
   retry: 'വീണ്ടും ശ്രമിക്കുക',
+  loadingPage: 'ലോഡ് ചെയ്യുന്നു…',
+  pageCrashed: 'ഈ പേജിൽ എന്തോ പിശക് സംഭവിച്ചു.',
+  reloadPage: 'പേജ് വീണ്ടും ലോഡ് ചെയ്യുക',
 
   findRoom: 'മുറി കണ്ടെത്തുക',
   guestHouse: 'ഗസ്റ്റ് ഹൗസ്',

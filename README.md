@@ -22,6 +22,9 @@ npm install
 npm run dev        # start the dev server at http://localhost:5173
 ```
 
+To change the simulated network (for example no failures while demoing), copy
+`.env.example` to `.env.local` and set `VITE_API_FAILURE_RATE` and the delays.
+
 ## Scripts
 
 | Command | What it does |
@@ -57,21 +60,58 @@ About 1 in 5 calls fails on purpose. Use **Retry**, or book again; the app is bu
 
 `configureApi({ failureRate, lostResponseShare, minDelayMs, maxDelayMs })` changes the simulated network. Tests use it to make the API fast and reliable.
 
-## Project layout
+## Architecture
+
+The code is organised by feature, the way large React apps usually are: everything
+a feature needs (its API endpoints, components, logic and tests) lives together, and
+features talk to each other only through a small public API.
 
 ```
 src/
-  api/          typed in-memory mock API, seed data, IST time helpers
-  store/        Redux store, RTK Query endpoints, settings (language)
-  i18n/         react-i18next set-up and English/Malayalam resources
+  main.tsx              entry: applies env config, renders <App /> in providers
+  api/                  the mock backend (typed in-memory API, seed data, sample content)
+  app/                  the app shell
+    App.tsx             header + current page, error boundary, Suspense
+    routes.tsx paths.ts lazy-loaded routes and their paths
+    providers.tsx       Redux store + router
+    store.ts            store set-up (tests create a fresh one each)
+    layout/             AppHeader: skip link, title, language switch, navigation
+  pages/                one file per route; composes features into a screen
+    BookRoomPage.tsx    room search + guest house information side by side
+    MyBookingsPage.tsx
   features/
-    rooms/      guest house + night selection, room list (P1, P2)
-    booking/    booking form with safe submit (P1, P3)
-    bookings/   My bookings and cancellation (P4)
-    info/       temple information and notices (beyond the brief)
-  components/   shared UI (select, language switch)
-  lib/          validation, IST date formatting, hooks
+    rooms/              guest house + night selection (URL state), room list (P1, P2)
+    booking/            booking form, safe submit, form validation (P1, P3)
+    my-bookings/        look up and cancel bookings, optimistic update (P4)
+    guest-house-info/   temple information and notices
+    language/           English/Malayalam switch (P5)
+      each feature:     api.ts  components/  model/  index.ts (its public API)
+  shared/               code with no feature knowledge
+    api/                RTK Query base API: error mapping, cache tags
+    config/             environment variables (.env.example)
+    i18n/               react-i18next set-up, English/Malayalam resources, language state
+    lib/                IST time, formatting, phone/name rules, hooks
+    store/              typed Redux hooks
+    ui/                 Select, Spinner
+  test/                 test set-up and render helper
 ```
+
+Rules, checked by `npm run lint` (`no-restricted-imports` in `.oxlintrc.json`):
+
+- **Features are used through their `index.ts` only**, e.g. `@/features/booking`, never
+  `@/features/booking/components/BookingForm`. A feature's internals can change freely.
+- **Dependencies point one way:** `app` → `pages` → `features` → `shared` (and `api`).
+  Features and shared code never import the app shell or pages.
+- **Each feature owns its endpoints:** `features/*/api.ts` adds them to the one RTK Query
+  API with `injectEndpoints`. Cache tags live in `shared/api` because features invalidate
+  each other's data (a booking changes the rooms list).
+- **Pages compose features**, so features don't reach into each other's screens:
+  `BookRoomPage` places the guest house information beside the room search.
+- **Pages are lazy-loaded** (`React.lazy`), so each is its own download.
+- `@/` is an alias for `src/` (tsconfig `paths` + Vite `resolve.alias`).
+
+Integration tests that cover several features sit next to the page that combines them
+(`pages/BookRoomPage.*.test.tsx`); unit and component tests sit next to their code.
 
 ## Pull requests
 
@@ -89,3 +129,4 @@ Added after the five problems:
 - [Temple and room information (#7)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/7)
 - [Fix racy information-failure test (#8)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/8)
 - [Switch to react-i18next (#9)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/9)
+- [Feature-based architecture (#10)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/10)

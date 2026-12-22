@@ -1,7 +1,7 @@
 import type { RoomFacilities, RoomType } from '@/api'
 import { useLocalized, useT } from '@/shared/i18n'
 import { formatCheckInTime } from '@/shared/lib/format'
-import { roomAvailability } from '@/features/rooms/model/availability'
+import { roomAvailability } from '../model/availability'
 
 interface RoomListProps {
   rooms: RoomType[]

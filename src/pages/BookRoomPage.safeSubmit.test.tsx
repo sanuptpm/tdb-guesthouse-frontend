@@ -3,15 +3,15 @@ import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { configureApi, getBookings } from '@/api'
 import { upcomingNights } from '@/shared/lib/time'
 import { renderWithProviders } from '@/test/render'
-import { BOOKING_WINDOW_NIGHTS } from '@/features/rooms/model/availability'
-import { RoomSearch } from '@/features/rooms/components/RoomSearch'
+import { BOOKING_WINDOW_NIGHTS } from '@/features/rooms'
+import BookRoomPage from './BookRoomPage'
 
 const PHONE = '9123456789'
 const tomorrow = upcomingNights(BOOKING_WINDOW_NIGHTS)[1]
 
 /** Open Sannidhanam tomorrow (Double Room: 8 of 10 left) and fill the form. */
 async function openFilledForm(user: UserEvent, rooms: string) {
-  renderWithProviders(<RoomSearch />, { route: `/?house=sannidhanam&night=${tomorrow}` })
+  renderWithProviders(<BookRoomPage />, { route: `/?house=sannidhanam&night=${tomorrow}` })
   await user.click(await screen.findByRole('radio', { name: /double room/i }))
   await user.type(screen.getByLabelText('Name'), 'Arjun Menon')
   await user.type(screen.getByLabelText('Phone number'), PHONE)

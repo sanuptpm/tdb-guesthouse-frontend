@@ -1,20 +1,22 @@
 import { useLocalized, useT } from '@/shared/i18n'
 import { errorMessage, formatNight } from '@/shared/lib/format'
-import { useGetAnnouncementsQuery, useGetGuestHousesQuery } from '@/shared/api/baseApi'
+import type { GuestHouse } from '@/api'
+import { useGetAnnouncementsQuery } from '../api'
 
 interface NoticesProps {
   /** The selected guest house: its notices are listed first. */
   guestHouseId: string
+  /** For showing which guest house a notice is about. */
+  guestHouses: GuestHouse[] | undefined
 }
 
 /** Notices published by the board. Read-only: a failure here never blocks booking. */
-export function Notices({ guestHouseId }: NoticesProps) {
+export function Notices({ guestHouseId, guestHouses }: NoticesProps) {
   const t = useT()
   const localized = useLocalized()
   const notices = useGetAnnouncementsQuery()
-  const guestHouses = useGetGuestHousesQuery()
   const houseName = (id: string | null) =>
-    id === null ? t('noticeForAll') : (guestHouses.data?.find((h) => h.id === id)?.name ?? '')
+    id === null ? t('noticeForAll') : (guestHouses?.find((h) => h.id === id)?.name ?? '')
 
   // Notices for the selected guest house first, then the rest; newest first within each.
   const list = [...(notices.data ?? [])].sort(

@@ -1,4 +1,5 @@
-import { isValidPhone, maxBookableRooms, normalizePhone, validateBookingForm } from './validation'
+import { isValidPhone, normalizePhone } from '@/shared/lib/validation'
+import { maxBookableRooms, validateBookingForm } from './bookingForm'
 
 describe('phone numbers', () => {
   it.each(['9876543210', '+91 98765 43210', '098765-43210'])('accepts %s', (phone) => {

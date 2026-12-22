@@ -1,6 +1,6 @@
 import { useLocalized, useT } from '@/shared/i18n'
 import { errorMessage, formatClockTime } from '@/shared/lib/format'
-import { useGetGuestHouseInfoQuery } from '@/shared/api/baseApi'
+import { useGetGuestHouseInfoQuery } from '../api'
 
 interface GuestHouseInfoPanelProps {
   guestHouseId: string

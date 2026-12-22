@@ -20,7 +20,8 @@ describe('Keyboard-only booking flow', () => {
   it('pick guest house, night, room type, fill the form and book without a mouse', async () => {
     const user = userEvent.setup()
     renderWithProviders(<App />)
-    await waitFor(() => expect(screen.getByLabelText('Guest house')).toBeEnabled())
+    // Pages are lazy-loaded: wait for the page before checking its controls.
+    await waitFor(async () => expect(await screen.findByLabelText('Guest house')).toBeEnabled())
 
     // Guest house and night are native selects. In a browser the arrow keys change them;
     // jsdom has no keyboard support for <select>, so the option is chosen on the
@@ -55,6 +56,7 @@ describe('Keyboard-only booking flow', () => {
   it('the skip link is the first stop and jumps to the main content', async () => {
     const user = userEvent.setup()
     renderWithProviders(<App />)
+    await screen.findByLabelText('Guest house') // lazy-loaded page
 
     await user.tab()
     expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveFocus()
@@ -179,7 +181,7 @@ describe('Messages already on screen follow a language switch', () => {
   it('a failed cancellation', async () => {
     const user = userEvent.setup()
     renderWithProviders(<App />, { route: '/bookings' })
-    await user.type(screen.getByLabelText('Phone number'), SEED_PHONE)
+    await user.type(await screen.findByLabelText('Phone number'), SEED_PHONE)
     await user.click(screen.getByRole('button', { name: 'Show bookings' }))
     const upcoming = await screen.findByRole('article', { name: 'Ettumanoor Guest House' })
     configureApi({ failureRate: 1 })
@@ -219,7 +221,8 @@ describe('Every form field has a label a screen reader announces', () => {
     booking.unmount()
 
     renderWithProviders(<App />, { route: '/bookings' })
-    await user.type(document.getElementById('lookup-phone')!, SEED_PHONE)
+    // The only text box on the page, found by role so it works in either language.
+    await user.type(await screen.findByRole('textbox'), SEED_PHONE)
     const lookupFields = document.querySelectorAll('input, select')
     expect(lookupFields.length).toBe(2) // language, phone
     lookupFields.forEach((field) => expect(field).toHaveAccessibleName())
