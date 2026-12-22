@@ -2,7 +2,7 @@ import { render, type RenderOptions } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { Provider } from 'react-redux'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
-import { setupStore, type AppStore } from '../store'
+import { setupStore, type AppStore } from '@/app/store'
 
 interface Options extends RenderOptions {
   store?: AppStore

@@ -3,6 +3,36 @@
   "plugins": ["react", "typescript", "oxc"],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@/features/*/**"],
+            "message": "Import another feature through its public index.ts (@/features/<name>), not its internals."
+          },
+          {
+            "group": ["@/app/*", "@/pages/*"],
+            "message": "Features and shared code must not depend on the app shell or pages."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/app/**", "src/main.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "group": ["@/features/*/**"], "message": "Import a feature through its public index.ts." }] }
+        ]
+      }
+    },
+    {
+      "files": ["src/shared/store/hooks.ts", "src/test/**", "src/pages/**"],
+      "rules": { "no-restricted-imports": "off" }
+    }
+  ]
 }

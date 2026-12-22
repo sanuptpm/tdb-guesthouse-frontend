@@ -10,7 +10,7 @@ import {
   SEED_NIGHTS,
 } from '.'
 import { db } from './db'
-import { upcomingNights } from './time'
+import { upcomingNights } from '@/shared/lib/time'
 import type { BookingRequest } from './types'
 
 const nights = upcomingNights(SEED_NIGHTS)

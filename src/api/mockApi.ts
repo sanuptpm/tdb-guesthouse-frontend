@@ -1,6 +1,6 @@
 import { apiConfig } from './config'
 import { db } from './db'
-import { isCheckInPassed } from './time'
+import { isCheckInPassed } from '@/shared/lib/time'
 import {
   ApiError,
   type Announcement,
@@ -11,7 +11,7 @@ import {
   type GuestHouseInfo,
   type RoomType,
 } from './types'
-import { isValidName, isValidPhone, normalizePhone } from '../lib/validation'
+import { isValidName, isValidPhone, normalizePhone } from '@/shared/lib/validation'
 
 function randomDelayMs(): number {
   const { minDelayMs, maxDelayMs } = apiConfig
