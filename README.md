@@ -1,6 +1,6 @@
 # TDB Guest House Booking (Frontend)
 
-A small room booking app for Travancore Devaswom Board guest houses near its temples. Devotees can see room availability for a night, book rooms, and manage their bookings.
+A small room booking app for Travancore Devaswom Board guest houses near its temples. Devotees can see room availability for a night, book rooms, look up and cancel their bookings, and use the app in English or Malayalam.
 
 There is no real backend. A typed in-memory mock API (`src/api/`) simulates an unreliable network: every call takes a random 200–1500 ms and fails 20% of the time by default.
 
@@ -8,7 +8,7 @@ There is no real backend. A typed in-memory mock API (`src/api/`) simulates an u
 
 - React + TypeScript (strict mode), built with Vite
 - Redux Toolkit + RTK Query for state and data fetching
-- React Router for URL state
+- React Router for pages and URL state
 - Tailwind CSS for styling
 - Vitest + React Testing Library for tests
 
@@ -31,12 +31,51 @@ npm run dev        # start the dev server at http://localhost:5173
 | `npm run build` | Type-check and build for production |
 | `npm run lint` | Lint the code |
 
+## Trying it out
+
+The seed data is created relative to today (in IST), so these always hold:
+
+| Where | What you'll see |
+|---|---|
+| Sannidhanam, **tonight** | Check-in time has passed, nothing bookable |
+| Sannidhanam, **tomorrow**, Double Room | 8 of 10 rooms left |
+| Sannidhanam, **3rd night**, Double Room | Fully booked |
+| Pamba, **4th night** | Every room type fully booked |
+| My bookings, phone **98765 43210** | One booking that can be cancelled, one whose check-in has passed |
+
+About 1 in 5 calls fails on purpose. Use **Retry**, or book again; the app is built to handle it. Refreshing the page resets all data.
+
+## Mock API
+
+`src/api/` exposes `getGuestHouses()`, `getRooms(guestHouseId, date)`, `createBooking(request)`, `getBookings(phone)` and `cancelBooking(bookingId)`. Changes from the original brief:
+
+- `createBooking` requires an `idempotencyKey`. A repeated key returns the original booking, so a retry can never book twice (P3).
+- Some failed bookings fail *after* the booking is saved, to simulate a lost response (P3).
+- `getBookings` returns each booking with its guest house name, room type name and check-in time (P4).
+
+`configureApi({ failureRate, lostResponseShare, minDelayMs, maxDelayMs })` changes the simulated network. Tests use it to make the API fast and reliable.
+
+## Project layout
+
+```
+src/
+  api/          typed in-memory mock API, seed data, IST time helpers
+  store/        Redux store, RTK Query endpoints, settings (language)
+  i18n/         English and Malayalam text
+  features/
+    rooms/      guest house + night selection, room list (P1, P2)
+    booking/    booking form with safe submit (P1, P3)
+    bookings/   My bookings and cancellation (P4)
+  components/   shared UI (select, language switch)
+  lib/          validation, IST date formatting, hooks
+```
+
 ## Pull requests
 
-Each problem is delivered as its own branch and pull request:
+Each problem was delivered as its own branch and reviewed pull request:
 
-- P1: Room list and booking form (link to be added)
-- P2: Shareable filters (link to be added)
-- P3: Safe submit (link to be added)
-- P4: My bookings and cancellation (link to be added)
-- P5: Accessibility and Malayalam (link to be added)
+- [P1: Room list and booking form (#1)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/1)
+- [P2: Shareable filters (#2)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/2)
+- [P3: Safe submit (#3)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/3)
+- [P4: My bookings and cancellation (#4)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/4)
+- [P5: Accessibility and Malayalam (#5)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/5)
