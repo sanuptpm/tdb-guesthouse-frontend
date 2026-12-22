@@ -59,7 +59,12 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
       t,
     )
     setErrors(validationErrors)
-    if (Object.keys(validationErrors).length > 0) return
+    const firstInvalid = (['name', 'phone', 'rooms'] as const).find((field) => validationErrors[field])
+    if (firstInvalid) {
+      // Take the devotee to the problem; its error is read out via aria-describedby.
+      document.getElementById(`booking-${firstInvalid}`)?.focus()
+      return
+    }
 
     const idempotencyKey = retryKey ?? crypto.randomUUID()
     inFlight.current = true
@@ -124,11 +129,14 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         />
       </Field>
 
-      {submitError && (
-        <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
-          {t.bookingFailed} {submitError}
-        </p>
-      )}
+      {/* Always rendered, so the failure is announced reliably when it appears. */}
+      <div role="alert">
+        {submitError && (
+          <p className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
+            {t.bookingFailed} {submitError}
+          </p>
+        )}
+      </div>
 
       {!canSubmit && (
         <p className="text-sm font-medium text-red-700">{t.roomNoLongerBookable}</p>

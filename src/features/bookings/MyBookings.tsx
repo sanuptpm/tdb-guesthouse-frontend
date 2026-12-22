@@ -19,6 +19,7 @@ export function MyBookings() {
     event.preventDefault()
     if (!isValidPhone(phoneInput)) {
       setPhoneInvalid(true)
+      document.getElementById('lookup-phone')?.focus()
       return
     }
     setPhoneInvalid(false)
