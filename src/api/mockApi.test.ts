@@ -45,6 +45,18 @@ describe('createBooking', () => {
     expect(await getBookings('+91 91234 56789')).toHaveLength(1)
   })
 
+  it('returns bookings with guest house name, room type name and check-in time', async () => {
+    await createBooking(request({ rooms: 2 }))
+    const [booking] = await getBookings('9123456789')
+    expect(booking).toMatchObject({
+      guestHouseName: 'Sannidhanam Guest House',
+      roomTypeName: 'Double Room',
+      checkInTime: '14:00',
+      rooms: 2,
+      status: 'confirmed',
+    })
+  })
+
   it('rejects more rooms than remain', async () => {
     await expect(createBooking(request({ rooms: 9 }))).rejects.toMatchObject({ code: 'SOLD_OUT' })
   })
@@ -100,7 +112,7 @@ describe('createBooking idempotency', () => {
     expect(await getBookings(req.phone)).toHaveLength(1) // it reached the server
     const retried = await createBooking(req)
 
-    expect(await getBookings(req.phone)).toEqual([retried])
+    expect((await getBookings(req.phone)).map((b) => b.id)).toEqual([retried.id])
     expect(await doubleRoomsLeft()).toBe(6)
   })
 
