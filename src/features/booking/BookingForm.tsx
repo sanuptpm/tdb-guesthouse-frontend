@@ -1,4 +1,4 @@
-import { cloneElement, useState, type FormEvent, type InputHTMLAttributes, type ReactElement } from 'react'
+import { cloneElement, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactElement } from 'react'
 import type { Booking, RoomType } from '../../api'
 import { errorMessage } from '../../lib/format'
 import {
@@ -24,7 +24,10 @@ export function BookingForm({ room, onBooked }: BookingFormProps) {
   const [values, setValues] = useState<BookingFormValues>(EMPTY_VALUES)
   const [errors, setErrors] = useState<BookingFormErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
-  const [createBooking] = useCreateBookingMutation()
+  const [createBooking, { isLoading: isBooking }] = useCreateBookingMutation()
+  // Set synchronously on submit. `isBooking` only updates after a re-render, so a
+  // second tap in the same moment would get past a check on state alone.
+  const inFlight = useRef(false)
   const maxRooms = maxBookableRooms(room.remainingRooms)
 
   function update(field: keyof BookingFormValues, value: string) {
@@ -33,11 +36,13 @@ export function BookingForm({ room, onBooked }: BookingFormProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (inFlight.current) return
     setSubmitError(null)
     const validationErrors = validateBookingForm(values, room.remainingRooms)
     setErrors(validationErrors)
     if (Object.keys(validationErrors).length > 0) return
 
+    inFlight.current = true
     try {
       const booking = await createBooking({
         guestHouseId: room.guestHouseId,
@@ -52,6 +57,8 @@ export function BookingForm({ room, onBooked }: BookingFormProps) {
     } catch (error) {
       // Keep what the devotee typed so they can try again.
       setSubmitError(errorMessage(error))
+    } finally {
+      inFlight.current = false
     }
   }
 
@@ -100,8 +107,12 @@ export function BookingForm({ room, onBooked }: BookingFormProps) {
         </p>
       )}
 
-      <button type="submit" className="rounded bg-orange-700 px-4 py-2 font-semibold text-white hover:bg-orange-800">
-        Book
+      <button
+        type="submit"
+        disabled={isBooking}
+        className="rounded bg-orange-700 px-4 py-2 font-semibold text-white hover:bg-orange-800 disabled:cursor-wait disabled:bg-orange-400"
+      >
+        {isBooking ? 'Booking…' : 'Book'}
       </button>
     </form>
   )
