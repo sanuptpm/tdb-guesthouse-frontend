@@ -1,6 +1,14 @@
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react'
 import * as mockApi from '../api'
-import { ApiError, type ApiErrorCode, type Booking, type BookingRequest, type GuestHouse, type RoomType } from '../api'
+import {
+  ApiError,
+  type ApiErrorCode,
+  type Booking,
+  type BookingRequest,
+  type BookingSummary,
+  type GuestHouse,
+  type RoomType,
+} from '../api'
 
 /** Plain, serialisable error kept in the Redux store (class instances are not). */
 export interface ApiErrorPayload {
@@ -46,7 +54,12 @@ export const api = createApi({
       // Refetch availability even after a failure: remaining rooms may have changed.
       invalidatesTags: (_result, _error, request) => [{ type: 'Rooms', id: roomsTagId(request) }, 'Bookings'],
     }),
+    /** Argument: a normalised phone number. */
+    getBookings: build.query<BookingSummary[], string>({
+      queryFn: (phone) => run(() => mockApi.getBookings(phone)),
+      providesTags: (_result, _error, phone) => [{ type: 'Bookings', id: phone }],
+    }),
   }),
 })
 
-export const { useGetGuestHousesQuery, useGetRoomsQuery, useCreateBookingMutation } = api
+export const { useGetGuestHousesQuery, useGetRoomsQuery, useCreateBookingMutation, useGetBookingsQuery } = api

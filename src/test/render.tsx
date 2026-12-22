@@ -15,7 +15,7 @@ interface Options extends RenderOptions {
  * tests can read the URL or go back (router.navigate(-1)).
  */
 export function renderWithProviders(ui: ReactElement, { store = setupStore(), route = '/', ...options }: Options = {}) {
-  const router = createMemoryRouter([{ path: '/', element: ui }], { initialEntries: [route] })
+  const router = createMemoryRouter([{ path: '*', element: ui }], { initialEntries: [route] })
   return {
     store,
     router,
