@@ -1,4 +1,5 @@
 import { useAppDispatch, useAppSelector } from '../store/hooks'
+import { Select } from './Select'
 import { setLanguage, type Language } from '../store/settingsSlice'
 
 /**
@@ -14,11 +15,11 @@ export function LanguageSwitch() {
       <label htmlFor="language" className="text-sm font-medium">
         Language / <span lang="ml">ഭാഷ</span>
       </label>
-      <select
+      <Select
         id="language"
+        tone="dark"
         value={language}
         onChange={(e) => dispatch(setLanguage(e.target.value as Language))}
-        className="rounded border border-white/60 bg-orange-900 px-2 py-1 text-white"
       >
         <option value="en" lang="en">
           English
@@ -26,7 +27,7 @@ export function LanguageSwitch() {
         <option value="ml" lang="ml">
           മലയാളം
         </option>
-      </select>
+      </Select>
     </div>
   )
 }

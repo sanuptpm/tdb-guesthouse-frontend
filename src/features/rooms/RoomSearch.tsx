@@ -56,6 +56,7 @@ export function RoomSearch() {
           </label>
           <Select
             id="guest-house"
+            className="mt-1"
             value={guestHouseId}
             onChange={(e) => select(e.target.value, date)}
             disabled={!guestHouses.data}
@@ -73,7 +74,7 @@ export function RoomSearch() {
           <label htmlFor="night" className="font-medium">
             {t.night}
           </label>
-          <Select id="night" value={date} onChange={(e) => select(guestHouseId, e.target.value)}>
+          <Select id="night" className="mt-1" value={date} onChange={(e) => select(guestHouseId, e.target.value)}>
             {nights.map((night, i) => (
               <option key={night} value={night}>
                 {formatNight(night, t.locale)}
