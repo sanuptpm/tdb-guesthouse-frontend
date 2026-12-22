@@ -28,7 +28,8 @@ export function BookingList({ bookings, phone }: BookingListProps) {
 function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: string; now: Date }) {
   const t = useT()
   const [confirming, setConfirming] = useState(false)
-  const [cancelError, setCancelError] = useState<string | null>(null)
+  // The error itself, not its text, so the message follows a language switch.
+  const [cancelError, setCancelError] = useState<{ error: unknown } | null>(null)
   const [cancelBooking] = useCancelBookingMutation()
   const headingId = `booking-${booking.id}`
   const checkInPassed = isCheckInPassed(booking.date, booking.checkInTime, now)
@@ -68,7 +69,7 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
       await cancelBooking({ bookingId: booking.id, phone }).unwrap()
     } catch (error) {
       // The update has been rolled back; say so, so nobody believes it was cancelled.
-      setCancelError(`${t.cancelFailed} ${errorMessage(error, t)}`)
+      setCancelError({ error })
     }
   }
 
@@ -100,7 +101,7 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
 
       {cancelError && (
         <p role="alert" className="mt-3 rounded border border-red-300 bg-red-50 p-2 text-sm text-red-800">
-          {cancelError}
+          {t.cancelFailed} {errorMessage(cancelError.error, t)}
         </p>
       )}
 

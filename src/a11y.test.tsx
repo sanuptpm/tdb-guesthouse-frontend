@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import App from './App'
 import { configureApi, SEED_PHONE } from './api'
@@ -140,6 +140,69 @@ describe('English / Malayalam', () => {
     await user.click(screen.getByRole('button', { name: 'ബുക്ക് ചെയ്യുക' }))
 
     expect(screen.getByLabelText('പേര്')).toHaveAccessibleDescription('നിങ്ങളുടെ പേര് നൽകുക.')
+  })
+})
+
+describe('Messages already on screen follow a language switch', () => {
+  async function openForm(user: UserEvent) {
+    renderWithProviders(<App />, { route: `/?house=sannidhanam&night=${tomorrow}` })
+    await user.click(await screen.findByRole('radio', { name: /double room/i }))
+  }
+
+  it('validation errors', async () => {
+    const user = userEvent.setup()
+    await openForm(user)
+    await user.click(screen.getByRole('button', { name: 'Book' }))
+    expect(screen.getByLabelText('Name')).toHaveAccessibleDescription('Enter your name.')
+
+    await user.selectOptions(screen.getByLabelText(/Language/), 'ml')
+
+    expect(screen.getByLabelText('പേര്')).toHaveAccessibleDescription('നിങ്ങളുടെ പേര് നൽകുക.')
+    expect(screen.queryByText('Enter your name.')).not.toBeInTheDocument()
+  })
+
+  it('a failed booking', async () => {
+    const user = userEvent.setup()
+    await openForm(user)
+    await user.type(screen.getByLabelText('Name'), 'Arjun Menon')
+    await user.type(screen.getByLabelText('Phone number'), '9123456789')
+    configureApi({ failureRate: 1, lostResponseShare: 0 })
+    await user.click(screen.getByRole('button', { name: 'Book' }))
+    expect(await screen.findByText(/booking failed\. network error/i)).toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText(/Language/), 'ml')
+
+    expect(screen.getByText(/ബുക്കിംഗ് പരാജയപ്പെട്ടു\. നെറ്റ്‌വർക്ക് പിശക്/)).toBeInTheDocument()
+    expect(screen.queryByText(/booking failed/i)).not.toBeInTheDocument()
+  })
+
+  it('a failed cancellation', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />, { route: '/bookings' })
+    await user.type(screen.getByLabelText('Phone number'), SEED_PHONE)
+    await user.click(screen.getByRole('button', { name: 'Show bookings' }))
+    const upcoming = await screen.findByRole('article', { name: 'Ettumanoor Guest House' })
+    configureApi({ failureRate: 1 })
+    await user.click(within(upcoming).getByRole('button', { name: 'Cancel booking' }))
+    await user.click(within(upcoming).getByRole('button', { name: 'Yes, cancel' }))
+    expect(await within(upcoming).findByText(/couldn't cancel this booking/i)).toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText(/Language/), 'ml')
+
+    expect(within(upcoming).getByText(/ഈ ബുക്കിംഗ് റദ്ദാക്കാനായില്ല/)).toBeInTheDocument()
+    expect(within(upcoming).queryByText(/couldn't cancel/i)).not.toBeInTheDocument()
+  })
+
+  it('a validation error disappears once the field is fixed', async () => {
+    const user = userEvent.setup()
+    await openForm(user)
+    await user.click(screen.getByRole('button', { name: 'Book' }))
+    expect(screen.getByLabelText('Name')).toHaveAccessibleDescription('Enter your name.')
+
+    await user.type(screen.getByLabelText('Name'), 'Arjun Menon')
+
+    expect(screen.getByLabelText('Name')).not.toHaveAccessibleDescription()
+    expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', 'false')
   })
 })
 
