@@ -13,6 +13,8 @@ import { useCreateBookingMutation } from '../../store/apiSlice'
 
 interface BookingFormProps {
   room: RoomType
+  /** False once the room type is fully booked or its check-in time has passed. */
+  bookable: boolean
   onBooked: (booking: Booking) => void
 }
 
@@ -20,7 +22,7 @@ const EMPTY_VALUES: BookingFormValues = { name: '', phone: '', rooms: '1' }
 
 const inputClass = 'mt-1 block w-full rounded border border-gray-400 p-2 aria-[invalid=true]:border-red-600'
 
-export function BookingForm({ room, onBooked }: BookingFormProps) {
+export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
   const [values, setValues] = useState<BookingFormValues>(EMPTY_VALUES)
   const [errors, setErrors] = useState<BookingFormErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -31,18 +33,26 @@ export function BookingForm({ room, onBooked }: BookingFormProps) {
   // One key per booking attempt. Kept across retries so the server can recognise a
   // retry of a request that already reached it; replaced once the details change.
   const attemptKey = useRef<string | null>(null)
+  // True after a failed submit whose key is kept. Its retry must stay possible even
+  // if refreshed availability now looks too low: the first request may have
+  // succeeded, and those missing rooms may be the devotee's own booking.
+  const [canRetry, setCanRetry] = useState(false)
+  const canSubmit = bookable || canRetry
   const maxRooms = maxBookableRooms(room.remainingRooms)
 
   function update(field: keyof BookingFormValues, value: string) {
     setValues((prev) => ({ ...prev, [field]: value }))
     attemptKey.current = null
+    setCanRetry(false)
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (inFlight.current) return
+    if (inFlight.current || !canSubmit) return
     setSubmitError(null)
-    const validationErrors = validateBookingForm(values, room.remainingRooms)
+    // On a retry the server checks availability (and recognises the key), not the client.
+    const retrying = attemptKey.current !== null
+    const validationErrors = validateBookingForm(values, retrying ? Number.POSITIVE_INFINITY : room.remainingRooms)
     setErrors(validationErrors)
     if (Object.keys(validationErrors).length > 0) return
 
@@ -59,11 +69,13 @@ export function BookingForm({ room, onBooked }: BookingFormProps) {
         idempotencyKey: attemptKey.current,
       }).unwrap()
       attemptKey.current = null
+      setCanRetry(false)
       setValues(EMPTY_VALUES)
       onBooked(booking)
     } catch (error) {
       // Keep what the devotee typed (and the attempt key) so they can try again.
       setSubmitError(errorMessage(error))
+      setCanRetry(true)
     } finally {
       inFlight.current = false
     }
@@ -114,10 +126,14 @@ export function BookingForm({ room, onBooked }: BookingFormProps) {
         </p>
       )}
 
+      {!canSubmit && (
+        <p className="text-sm font-medium text-red-700">This room type can't be booked any more.</p>
+      )}
+
       <button
         type="submit"
-        disabled={isBooking}
-        className="rounded bg-orange-700 px-4 py-2 font-semibold text-white hover:bg-orange-800 disabled:cursor-wait disabled:bg-orange-400"
+        disabled={isBooking || !canSubmit}
+        className="rounded bg-orange-700 px-4 py-2 font-semibold text-white hover:bg-orange-800 disabled:cursor-not-allowed disabled:bg-orange-400"
       >
         {isBooking ? 'Booking…' : 'Book'}
       </button>
