@@ -74,9 +74,14 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
   }
 
   return (
-    <article aria-labelledby={headingId} className="rounded border border-gray-300 bg-white p-4">
+    <article
+      aria-labelledby={headingId}
+      className={`rounded-2xl border border-l-4 border-stone-200 bg-white p-5 shadow-sm ${
+        booking.status === 'confirmed' ? 'border-l-green-600' : 'border-l-stone-400 bg-stone-50'
+      }`}
+    >
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 id={headingId} ref={headingRef} tabIndex={-1} className="font-semibold">
+        <h3 id={headingId} ref={headingRef} tabIndex={-1} className="text-lg font-bold text-maroon-800">
           {booking.guestHouseName}
         </h3>
         {/* A live region: screen readers announce "Cancelled", and "Confirmed" after a rollback. */}
@@ -86,40 +91,40 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
         </span>
       </div>
 
-      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        <dt className="text-gray-700">{t.night}</dt>
-        <dd>{night}</dd>
-        <dt className="text-gray-700">{t.checkIn}</dt>
-        <dd>{checkInTime}</dd>
-        <dt className="text-gray-700">{t.roomType}</dt>
-        <dd>{booking.roomTypeName}</dd>
-        <dt className="text-gray-700">{t.roomsBooked}</dt>
-        <dd>{booking.rooms}</dd>
-        <dt className="text-gray-700">{t.bookingId}</dt>
-        <dd>{booking.id}</dd>
+      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[auto_1fr_auto_1fr]">
+        <dt className="text-stone-600">{t.night}</dt>
+        <dd className="font-medium">{night}</dd>
+        <dt className="text-stone-600">{t.checkIn}</dt>
+        <dd className="font-medium">{checkInTime}</dd>
+        <dt className="text-stone-600">{t.roomType}</dt>
+        <dd className="font-medium">{booking.roomTypeName}</dd>
+        <dt className="text-stone-600">{t.roomsBooked}</dt>
+        <dd className="font-medium">{booking.rooms}</dd>
+        <dt className="text-stone-600">{t.bookingId}</dt>
+        <dd className="font-medium">{booking.id}</dd>
       </dl>
 
       {cancelError && (
-        <p role="alert" className="mt-3 rounded border border-red-300 bg-red-50 p-2 text-sm text-red-800">
+        <p role="alert" className="mt-3 rounded-xl border border-red-300 bg-red-50 p-2 text-sm text-red-800">
           {t.cancelFailed} {errorMessage(cancelError.error, t)}
         </p>
       )}
 
       {booking.status === 'confirmed' && checkInPassed && (
-        <p className="mt-3 text-sm font-medium text-gray-800">
+        <p className="mt-4 rounded-lg bg-amber-50 p-2 text-sm font-medium text-amber-900">
           {t.cannotCancel(checkInTime, night)}
         </p>
       )}
 
       {booking.status === 'confirmed' && !checkInPassed && (
-        <div className="mt-3">
+        <div className="mt-4 border-t border-stone-200 pt-4">
           {confirming ? (
             <div role="group" aria-label={t.confirmCancellation} className="flex flex-wrap items-center gap-2">
               <span className="font-medium">{t.cancelQuestion}</span>
               <button
                 type="button"
                 onClick={confirmCancel}
-                className="rounded bg-red-700 px-3 py-1 font-semibold text-white hover:bg-red-800"
+                className="rounded-lg bg-red-700 px-4 py-2 font-semibold text-white shadow hover:bg-red-800"
               >
                 {t.yesCancel}
               </button>
@@ -127,7 +132,7 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
                 ref={keepButtonRef}
                 type="button"
                 onClick={keepBooking}
-                className="rounded border border-gray-400 px-3 py-1 font-medium hover:bg-gray-100"
+                className="rounded-lg border border-stone-300 px-4 py-2 font-medium hover:bg-stone-100"
               >
                 {t.noKeep}
               </button>
@@ -137,7 +142,7 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
               ref={cancelButtonRef}
               type="button"
               onClick={askToConfirm}
-              className="rounded border border-red-700 px-3 py-1 font-medium text-red-800 hover:bg-red-50"
+              className="rounded-lg border border-red-700 px-4 py-2 font-medium text-red-800 hover:bg-red-50"
             >
               {t.cancelBooking}
             </button>
@@ -151,8 +156,8 @@ function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: 
 function StatusBadge({ status }: { status: BookingSummary['status'] }) {
   const t = useT()
   return status === 'confirmed' ? (
-    <span className="rounded bg-green-100 px-2 py-0.5 text-sm font-medium text-green-900">{t.confirmed}</span>
+    <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-900">{t.confirmed}</span>
   ) : (
-    <span className="rounded bg-gray-200 px-2 py-0.5 text-sm font-medium text-gray-800">{t.cancelled}</span>
+    <span className="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold text-stone-800">{t.cancelled}</span>
   )
 }

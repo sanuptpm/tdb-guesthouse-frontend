@@ -44,14 +44,15 @@ export function RoomSearch() {
   }
 
   return (
-    <section aria-labelledby="search-heading" className="space-y-4">
-      <h2 id="search-heading" className="text-xl font-semibold">
+    <section aria-labelledby="search-heading" className="space-y-6">
+      <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+      <h2 id="search-heading" className="mb-4 text-xl font-bold text-maroon-800">
         {t.findRoom}
       </h2>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="guest-house" className="font-medium">
+          <label htmlFor="guest-house" className="text-sm font-semibold text-stone-700">
             {t.guestHouse}
           </label>
           <Select
@@ -71,7 +72,7 @@ export function RoomSearch() {
         </div>
 
         <div>
-          <label htmlFor="night" className="font-medium">
+          <label htmlFor="night" className="text-sm font-semibold text-stone-700">
             {t.night}
           </label>
           <Select id="night" className="mt-1" value={date} onChange={(e) => select(guestHouseId, e.target.value)}>
@@ -84,20 +85,21 @@ export function RoomSearch() {
           </Select>
         </div>
       </div>
+      </div>
 
       {!nightIsValid && (
-        <p role="status" className="rounded border border-amber-300 bg-amber-50 p-3 text-amber-900">
+        <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-900">
           {t.expiredNight(BOOKING_WINDOW_NIGHTS - 1)}
         </p>
       )}
       {houseIsUnknown && (
-        <p role="status" className="rounded border border-amber-300 bg-amber-50 p-3 text-amber-900">
+        <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-900">
           {t.unknownGuestHouse}
         </p>
       )}
 
       {guestHouses.isError && (
-        <div role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
+        <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-red-800">
           {t.loadGuestHousesFailed} {errorMessage(guestHouses.error, t)}{' '}
           <button type="button" className="font-medium underline" onClick={() => guestHouses.refetch()}>
             {t.retry}
@@ -114,7 +116,9 @@ export function RoomSearch() {
           date={date}
         />
       ) : (
-        <p className="text-gray-700">{t.chooseGuestHouse}</p>
+        <p className="rounded-2xl border-2 border-dashed border-stone-300 p-8 text-center text-stone-600">
+          {t.chooseGuestHouse}
+        </p>
       )}
     </section>
   )

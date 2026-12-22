@@ -56,14 +56,17 @@ export function NightRooms({ guestHouseId, guestHouseName, date }: NightRoomsPro
   return (
     <>
       {rooms.isError ? (
-        <div role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
+        <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-red-800">
           {t.loadRoomsFailed} {errorMessage(rooms.error, t)}{' '}
           <button type="button" className="font-medium underline" onClick={() => rooms.refetch()}>
             {t.retry}
           </button>
         </div>
       ) : !roomList ? (
-        <p role="status">{t.loadingRooms}</p>
+        <p role="status" className="flex items-center gap-2 text-stone-600">
+          <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-maroon-700 border-t-transparent" />
+          {t.loadingRooms}
+        </p>
       ) : roomList.length === 0 ? (
         <p>{t.noRooms}</p>
       ) : (
@@ -74,8 +77,9 @@ export function NightRooms({ guestHouseId, guestHouseName, date }: NightRoomsPro
           that is already on the page, less so one inserted together with its text. */}
       <div role="status">
         {lastBooking && (
-          <div className="rounded border border-green-300 bg-green-50 p-3 text-green-900">
-            <h3 ref={confirmationRef} tabIndex={-1} className="font-semibold">
+          <div className="rounded-2xl border border-green-300 bg-green-50 p-5 text-green-900 shadow-sm">
+            <h3 ref={confirmationRef} tabIndex={-1} className="flex items-center gap-2 text-lg font-bold">
+              <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-green-700 text-white">✓</span>
               {t.bookingConfirmed(lastBooking.id)}
             </h3>
             <p>
@@ -86,7 +90,7 @@ export function NightRooms({ guestHouseId, guestHouseName, date }: NightRoomsPro
                 formatNight(lastBooking.date, t.locale),
               )}
             </p>
-            <Link to="/bookings" className="mt-1 inline-block font-medium underline">
+            <Link to="/bookings" className="mt-3 inline-block rounded-lg bg-green-800 px-4 py-2 font-semibold text-white hover:bg-green-900">
               {t.viewMyBookings}
             </Link>
           </div>

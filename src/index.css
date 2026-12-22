@@ -1,12 +1,31 @@
 @import "tailwindcss";
 
+/* App palette: temple maroon + saffron on warm cream. Every text/background pair
+   used in the app meets WCAG AA contrast (4.5:1 for text). */
+@theme {
+  --color-maroon-50: #fdf2f2;
+  --color-maroon-100: #fbe3e3;
+  --color-maroon-700: #8f1d22;
+  --color-maroon-800: #741619;
+  --color-maroon-900: #5a1013;
+  --color-saffron-400: #f6a23c;
+  --color-saffron-500: #e8871e;
+  --color-saffron-600: #c2410c;
+  --color-cream: #fbf6ee;
+  --font-sans: "Inter", "Noto Sans Malayalam", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  @apply bg-cream text-stone-900 antialiased;
+}
+
 /* A clearly visible keyboard focus indicator everywhere (WCAG 2.4.7 / 2.4.11). */
 :focus-visible {
   outline: 3px solid #1e3a8a;
   outline-offset: 2px;
 }
 
-/* On the dark orange header a dark outline would not show; use white there. */
+/* On the dark header a dark outline would not show; use white there. */
 header :focus-visible {
   outline-color: #ffffff;
 }
