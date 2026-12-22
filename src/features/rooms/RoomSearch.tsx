@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
+import type { Booking } from '../../api'
 import { upcomingNights } from '../../api/time'
+import { BookingForm } from '../booking/BookingForm'
 import { errorMessage, formatNight } from '../../lib/format'
 import { useNow } from '../../lib/useNow'
 import { useGetGuestHousesQuery, useGetRoomsQuery } from '../../store/apiSlice'
-import { BOOKING_WINDOW_NIGHTS } from './availability'
+import { BOOKING_WINDOW_NIGHTS, roomAvailability } from './availability'
 import { RoomList } from './RoomList'
 
 const selectClass = 'mt-1 block w-full rounded border border-gray-400 bg-white p-2'
@@ -13,21 +15,32 @@ export function RoomSearch() {
   const [guestHouseId, setGuestHouseId] = useState('')
   const [date, setDate] = useState(nights[0])
   const [selectedRoomTypeId, setSelectedRoomTypeId] = useState<string | null>(null)
+  const [lastBooking, setLastBooking] = useState<Booking | null>(null)
   const now = useNow()
 
   const guestHouses = useGetGuestHousesQuery()
   const rooms = useGetRoomsQuery({ guestHouseId, date }, { skip: !guestHouseId })
   // `currentData` is only ever the result for the current arguments, never a previous selection's.
   const roomList = rooms.currentData
+  const selectedRoom = roomList?.find((r) => r.id === selectedRoomTypeId)
+  const canBookSelected = selectedRoom !== undefined && roomAvailability(selectedRoom, now) === 'available'
+  const houseName = guestHouses.data?.find((h) => h.id === guestHouseId)?.name ?? ''
 
   function changeGuestHouse(id: string) {
     setGuestHouseId(id)
     setSelectedRoomTypeId(null)
+    setLastBooking(null)
   }
 
   function changeNight(night: string) {
     setDate(night)
     setSelectedRoomTypeId(null)
+    setLastBooking(null)
+  }
+
+  function selectRoomType(id: string) {
+    setSelectedRoomTypeId(id)
+    setLastBooking(null)
   }
 
   return (
@@ -99,9 +112,23 @@ export function RoomSearch() {
         <RoomList
           rooms={roomList}
           selectedRoomTypeId={selectedRoomTypeId}
-          onSelect={setSelectedRoomTypeId}
+          onSelect={selectRoomType}
           now={now}
         />
+      )}
+
+      {lastBooking && (
+        <div role="status" className="rounded border border-green-300 bg-green-50 p-3 text-green-900">
+          <p className="font-semibold">Booking confirmed. Booking ID {lastBooking.id}.</p>
+          <p>
+            {lastBooking.rooms} × {selectedRoom?.name ?? 'room'} at {houseName} for the night of{' '}
+            {formatNight(lastBooking.date)}.
+          </p>
+        </div>
+      )}
+
+      {selectedRoom && canBookSelected && (
+        <BookingForm key={selectedRoom.id} room={selectedRoom} onBooked={setLastBooking} />
       )}
     </section>
   )
