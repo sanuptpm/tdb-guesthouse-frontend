@@ -2,13 +2,14 @@ import { NavLink, Route, Routes } from 'react-router-dom'
 import { LanguageSwitch } from './components/LanguageSwitch'
 import { MyBookings } from './features/bookings/MyBookings'
 import { RoomSearch } from './features/rooms/RoomSearch'
-import { useT } from './i18n'
+import { useLanguageEffects, useT } from './i18n'
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded px-3 py-1 font-medium hover:bg-orange-700 ${isActive ? 'bg-orange-900 underline' : ''}`
 
 function App() {
   const t = useT()
+  useLanguageEffects()
   return (
     <div className="min-h-screen bg-orange-50 text-gray-900">
       <header className="bg-orange-800 p-4 text-white">
