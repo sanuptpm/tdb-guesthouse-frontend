@@ -147,3 +147,4 @@ Added after the five problems:
 - [Stop paginated lists blinking (#13)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/13)
 - [Input placeholders and lookup form alignment (#14)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/14)
 - [Loading skeletons (#15)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/15)
+- [Share on WhatsApp (#16)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/16)

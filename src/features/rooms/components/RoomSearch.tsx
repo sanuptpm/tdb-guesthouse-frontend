@@ -4,6 +4,7 @@ import { Select } from '@/shared/ui/Select'
 import { BOOKING_WINDOW_NIGHTS } from '../model/availability'
 import { useRoomSelection } from '../model/useRoomSelection'
 import { NightRooms } from './NightRooms'
+import { ShareOnWhatsApp } from './ShareOnWhatsApp'
 
 export function RoomSearch() {
   const t = useT()
@@ -13,9 +14,14 @@ export function RoomSearch() {
   return (
     <section aria-labelledby="search-heading" className="space-y-6">
       <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-        <h2 id="search-heading" className="mb-4 text-xl font-bold text-maroon-800">
-          {t('findRoom')}
-        </h2>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 id="search-heading" className="text-xl font-bold text-maroon-800">
+            {t('findRoom')}
+          </h2>
+          {guestHouseName && (
+            <ShareOnWhatsApp guestHouseId={guestHouseId} guestHouseName={guestHouseName} date={date} />
+          )}
+        </div>
 
         <div className="grid gap-4 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div>
