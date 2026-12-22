@@ -1,7 +1,16 @@
 import { apiConfig } from './config'
 import { db } from './db'
 import { isCheckInPassed } from './time'
-import { ApiError, type Booking, type BookingRequest, type BookingSummary, type GuestHouse, type RoomType } from './types'
+import {
+  ApiError,
+  type Announcement,
+  type Booking,
+  type BookingRequest,
+  type BookingSummary,
+  type GuestHouse,
+  type GuestHouseInfo,
+  type RoomType,
+} from './types'
 import { isValidName, isValidPhone, normalizePhone } from '../lib/validation'
 
 function randomDelayMs(): number {
@@ -67,6 +76,20 @@ export function getRooms(guestHouseId: string, date: string): Promise<RoomType[]
     }
     return db.rooms.filter((r) => r.guestHouseId === guestHouseId && r.date === date)
   })
+}
+
+/** Temple details, darshan timings, house rules and room facilities for a guest house. */
+export function getGuestHouseInfo(guestHouseId: string): Promise<GuestHouseInfo> {
+  return simulate(() => {
+    const info = db.guestHouseInfo.find((i) => i.guestHouseId === guestHouseId)
+    if (!info) throw new ApiError('NOT_FOUND', 'No information is published for this guest house.')
+    return info
+  })
+}
+
+/** Published notices, newest first. */
+export function getAnnouncements(): Promise<Announcement[]> {
+  return simulate(() => [...db.announcements].sort((a, b) => b.publishedOn.localeCompare(a.publishedOn)))
 }
 
 export function createBooking(request: BookingRequest): Promise<Booking> {

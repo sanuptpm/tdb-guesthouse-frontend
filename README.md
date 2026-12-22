@@ -52,6 +52,7 @@ About 1 in 5 calls fails on purpose. Use **Retry**, or book again; the app is bu
 - `createBooking` requires an `idempotencyKey`. A repeated key returns the original booking, so a retry can never book twice (P3).
 - Some failed bookings fail *after* the booking is saved, to simulate a lost response (P3).
 - `getBookings` returns each booking with its guest house name, room type name and check-in time (P4).
+- Added after the brief: `getGuestHouseInfo(guestHouseId)` (temple, darshan timings, dress code, house rules, room facilities) and `getAnnouncements()` (notices). They behave like every other call, and their text is published in English and Malayalam. The content in `src/api/content.ts` is sample data, not official timings or rules.
 
 `configureApi({ failureRate, lostResponseShare, minDelayMs, maxDelayMs })` changes the simulated network. Tests use it to make the API fast and reliable.
 
@@ -66,6 +67,7 @@ src/
     rooms/      guest house + night selection, room list (P1, P2)
     booking/    booking form with safe submit (P1, P3)
     bookings/   My bookings and cancellation (P4)
+    info/       temple information and notices (beyond the brief)
   components/   shared UI (select, language switch)
   lib/          validation, IST date formatting, hooks
 ```
@@ -79,3 +81,8 @@ Each problem was delivered as its own branch and reviewed pull request:
 - [P3: Safe submit (#3)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/3)
 - [P4: My bookings and cancellation (#4)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/4)
 - [P5: Accessibility and Malayalam (#5)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/5)
+
+Added after the five problems:
+
+- [Visual refresh (#6)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/6)
+- [Temple and room information (#7)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/7)

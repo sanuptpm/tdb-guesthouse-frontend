@@ -4,7 +4,7 @@ import type { Booking } from '../../api'
 import { useT } from '../../i18n'
 import { errorMessage, formatNight } from '../../lib/format'
 import { useNow } from '../../lib/useNow'
-import { useGetRoomsQuery } from '../../store/apiSlice'
+import { useGetGuestHouseInfoQuery, useGetRoomsQuery } from '../../store/apiSlice'
 import { BookingForm } from '../booking/BookingForm'
 import { roomAvailability } from './availability'
 import { RoomList } from './RoomList'
@@ -38,6 +38,8 @@ export function NightRooms({ guestHouseId, guestHouseName, date }: NightRoomsPro
   }, [lastBooking])
 
   const rooms = useGetRoomsQuery({ guestHouseId, date })
+  // Shares the cached request with the info panel. Optional: rooms show without it.
+  const facilities = useGetGuestHouseInfoQuery(guestHouseId).currentData?.roomFacilities
   // `currentData` is only ever the result for the current arguments. `data` would keep
   // showing the previous selection's rooms while the new ones load.
   const roomList = rooms.currentData
@@ -70,7 +72,13 @@ export function NightRooms({ guestHouseId, guestHouseName, date }: NightRoomsPro
       ) : roomList.length === 0 ? (
         <p>{t.noRooms}</p>
       ) : (
-        <RoomList rooms={roomList} selectedRoomTypeId={selectedRoomTypeId} onSelect={selectRoomType} now={now} />
+        <RoomList
+          rooms={roomList}
+          facilities={facilities}
+          selectedRoomTypeId={selectedRoomTypeId}
+          onSelect={selectRoomType}
+          now={now}
+        />
       )}
 
       {/* Always rendered: screen readers reliably announce changes to a live region

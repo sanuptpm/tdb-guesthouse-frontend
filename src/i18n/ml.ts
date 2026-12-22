@@ -76,6 +76,24 @@ export const ml: Messages = {
   cancelBooking: 'ബുക്കിംഗ് റദ്ദാക്കുക',
   cancelFailed: 'ഈ ബുക്കിംഗ് റദ്ദാക്കാനായില്ല. ഇത് ഇപ്പോഴും സ്ഥിരീകരിച്ച നിലയിലാണ്.',
 
+  sleeps: (count: number) => `${count} പേർക്ക്`,
+
+  notices: 'അറിയിപ്പുകൾ',
+  noticeImportant: 'പ്രധാനം',
+  noticeForAll: 'എല്ലാ ഗസ്റ്റ് ഹൗസുകളും',
+  publishedOn: (date: string) => `പ്രസിദ്ധീകരിച്ചത് ${date}`,
+  loadingNotices: 'അറിയിപ്പുകൾ ലോഡ് ചെയ്യുന്നു…',
+  loadNoticesFailed: 'അറിയിപ്പുകൾ ലോഡ് ചെയ്യാനായില്ല.',
+  noNotices: 'ഇപ്പോൾ അറിയിപ്പുകളൊന്നുമില്ല.',
+  aboutGuestHouse: (guestHouse: string) => `${guestHouse} – വിവരങ്ങൾ`,
+  loadingInfo: 'ഗസ്റ്റ് ഹൗസ് വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…',
+  loadInfoFailed: 'ഗസ്റ്റ് ഹൗസ് വിവരങ്ങൾ ലോഡ് ചെയ്യാനായില്ല.',
+  distanceToTemple: 'ക്ഷേത്രത്തിലേക്കുള്ള ദൂരം',
+  darshanTimings: 'ദർശന സമയം (IST)',
+  timeRange: (opens: string, closes: string) => `${opens} – ${closes}`,
+  dressCode: 'വസ്ത്രധാരണം',
+  houseRules: 'ഗസ്റ്റ് ഹൗസ് നിയമങ്ങൾ',
+
   errors: {
     NETWORK: 'നെറ്റ്‌വർക്ക് പിശക്. ദയവായി വീണ്ടും ശ്രമിക്കുക.',
     NOT_FOUND: 'ആവശ്യപ്പെട്ടത് കണ്ടെത്താനായില്ല.',

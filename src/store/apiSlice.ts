@@ -5,8 +5,10 @@ import {
   type ApiErrorCode,
   type Booking,
   type BookingRequest,
+  type Announcement,
   type BookingSummary,
   type GuestHouse,
+  type GuestHouseInfo,
   type RoomType,
 } from '../api'
 
@@ -49,6 +51,13 @@ export const api = createApi({
       queryFn: ({ guestHouseId, date }) => run(() => mockApi.getRooms(guestHouseId, date)),
       providesTags: (_result, _error, args) => [{ type: 'Rooms', id: roomsTagId(args) }],
     }),
+    /** Published content: read-only, and not needed to book, so a failure never blocks booking. */
+    getGuestHouseInfo: build.query<GuestHouseInfo, string>({
+      queryFn: (guestHouseId) => run(() => mockApi.getGuestHouseInfo(guestHouseId)),
+    }),
+    getAnnouncements: build.query<Announcement[], void>({
+      queryFn: () => run(() => mockApi.getAnnouncements()),
+    }),
     createBooking: build.mutation<Booking, BookingRequest>({
       queryFn: (request) => run(() => mockApi.createBooking(request)),
       // Refetch availability even after a failure: remaining rooms may have changed.
@@ -87,6 +96,8 @@ export const api = createApi({
 export const {
   useGetGuestHousesQuery,
   useGetRoomsQuery,
+  useGetGuestHouseInfoQuery,
+  useGetAnnouncementsQuery,
   useCreateBookingMutation,
   useGetBookingsQuery,
   useCancelBookingMutation,

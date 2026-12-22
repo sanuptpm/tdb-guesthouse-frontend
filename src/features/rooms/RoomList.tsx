@@ -1,17 +1,20 @@
-import type { RoomType } from '../../api'
-import { useT } from '../../i18n'
+import type { RoomFacilities, RoomType } from '../../api'
+import { useLocalized, useT } from '../../i18n'
 import { formatCheckInTime } from '../../lib/format'
 import { roomAvailability } from './availability'
 
 interface RoomListProps {
   rooms: RoomType[]
+  /** Published facilities by room type; shown when loaded. */
+  facilities?: RoomFacilities[]
   selectedRoomTypeId: string | null
   onSelect: (roomTypeId: string) => void
   now: Date
 }
 
-export function RoomList({ rooms, selectedRoomTypeId, onSelect, now }: RoomListProps) {
+export function RoomList({ rooms, facilities, selectedRoomTypeId, onSelect, now }: RoomListProps) {
   const t = useT()
+  const localized = useLocalized()
   const unavailableReason = { 'sold-out': t.fullyBooked, 'checkin-passed': t.checkInPassed }
   return (
     <fieldset>
@@ -22,6 +25,7 @@ export function RoomList({ rooms, selectedRoomTypeId, onSelect, now }: RoomListP
           const disabled = availability !== 'available'
           const selected = selectedRoomTypeId === room.id
           const inputId = `room-${room.id}`
+          const offers = facilities?.find((f) => f.typeKey === room.typeKey)
           const share = room.totalRooms > 0 ? room.remainingRooms / room.totalRooms : 0
           return (
             <label
@@ -57,6 +61,16 @@ export function RoomList({ rooms, selectedRoomTypeId, onSelect, now }: RoomListP
                   style={{ width: `${Math.round(share * 100)}%` }}
                 />
               </span>
+              {offers && (
+                <span className="border-t border-stone-200 pt-2 text-xs text-stone-700">
+                  <span className="font-semibold">{t.sleeps(offers.sleeps)}</span>
+                  {offers.features.map((feature) => (
+                    <span key={feature.en} className="block">
+                      {localized(feature)}
+                    </span>
+                  ))}
+                </span>
+              )}
               {disabled && (
                 <span className="self-start rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800">
                   {unavailableReason[availability]}
