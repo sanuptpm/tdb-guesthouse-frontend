@@ -1,4 +1,5 @@
 import { checkInInstant, IST_TIME_ZONE } from '../api/time'
+import type { Messages } from '../i18n/en'
 
 /** 'YYYY-MM-DD' night → e.g. 'Wed, 23 Dec', always in IST. */
 export function formatNight(date: string, locale = 'en-IN'): string {
@@ -19,10 +20,10 @@ export function formatCheckInTime(date: string, checkInTime: string, locale = 'e
   }).format(checkInInstant(date, checkInTime))
 }
 
-/** Best-effort user-facing message from an RTK Query error. */
-export function errorMessage(error: unknown): string {
-  if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
-    return error.message
+/** User-facing message for an RTK Query error, in the chosen language. */
+export function errorMessage(error: unknown, t: Messages): string {
+  if (error && typeof error === 'object' && 'code' in error && typeof error.code === 'string' && error.code in t.errors) {
+    return t.errors[error.code as keyof Messages['errors']]
   }
-  return 'Something went wrong. Please try again.'
+  return t.errors.UNKNOWN
 }

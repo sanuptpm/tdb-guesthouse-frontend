@@ -1,5 +1,6 @@
 import { cloneElement, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactElement } from 'react'
 import type { Booking, RoomType } from '../../api'
+import { useT } from '../../i18n'
 import { errorMessage } from '../../lib/format'
 import {
   maxBookableRooms,
@@ -23,9 +24,12 @@ const EMPTY_VALUES: BookingFormValues = { name: '', phone: '', rooms: '1' }
 const inputClass = 'mt-1 block w-full rounded border border-gray-400 p-2 aria-[invalid=true]:border-red-600'
 
 export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
+  const t = useT()
   const [values, setValues] = useState<BookingFormValues>(EMPTY_VALUES)
-  const [errors, setErrors] = useState<BookingFormErrors>({})
-  const [submitError, setSubmitError] = useState<string | null>(null)
+  // What went wrong is stored, not its text: messages are produced on each render,
+  // so they follow the language if the devotee switches it.
+  const [showErrors, setShowErrors] = useState(false)
+  const [submitError, setSubmitError] = useState<{ error: unknown } | null>(null)
   const [createBooking, { isLoading: isBooking }] = useCreateBookingMutation()
   // Set synchronously on submit. `isBooking` only updates after a re-render, so a
   // second tap in the same moment would get past a check on state alone.
@@ -41,6 +45,10 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
   // the missing rooms may be the devotee's own booking from the failed attempt.
   const canSubmit = bookable || retryKey !== undefined
   const maxRooms = maxBookableRooms(room.remainingRooms)
+  // On a retry the server checks availability (and recognises the key), not the client.
+  const roomLimit = retryKey !== undefined ? Number.POSITIVE_INFINITY : room.remainingRooms
+  // Once shown, errors update as the devotee types, and disappear when fixed.
+  const errors: BookingFormErrors = showErrors ? validateBookingForm(values, roomLimit, t) : {}
 
   function update(field: keyof BookingFormValues, value: string) {
     setValues((prev) => ({ ...prev, [field]: value }))
@@ -50,13 +58,14 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
     event.preventDefault()
     if (inFlight.current || !canSubmit) return
     setSubmitError(null)
-    // On a retry the server checks availability (and recognises the key), not the client.
-    const validationErrors = validateBookingForm(
-      values,
-      retryKey !== undefined ? Number.POSITIVE_INFINITY : room.remainingRooms,
-    )
-    setErrors(validationErrors)
-    if (Object.keys(validationErrors).length > 0) return
+    const validationErrors = validateBookingForm(values, roomLimit, t)
+    setShowErrors(true)
+    const firstInvalid = (['name', 'phone', 'rooms'] as const).find((field) => validationErrors[field])
+    if (firstInvalid) {
+      // Take the devotee to the problem; its error is read out via aria-describedby.
+      document.getElementById(`booking-${firstInvalid}`)?.focus()
+      return
+    }
 
     const idempotencyKey = retryKey ?? crypto.randomUUID()
     inFlight.current = true
@@ -71,11 +80,12 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         idempotencyKey,
       }).unwrap()
       setFailedAttemptKeys({})
+      setShowErrors(false) // the emptied form is not an error
       setValues(EMPTY_VALUES)
       onBooked(booking)
     } catch (error) {
       // Keep what the devotee typed, and the key for these details, so they can try again.
-      setSubmitError(errorMessage(error))
+      setSubmitError({ error })
       setFailedAttemptKeys((prev) => ({ ...prev, [details]: idempotencyKey }))
     } finally {
       inFlight.current = false
@@ -84,9 +94,9 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded border border-gray-300 bg-white p-4">
-      <h3 className="text-lg font-semibold">Book {room.name}</h3>
+      <h3 className="text-lg font-semibold">{t.bookRoomType(room.name)}</h3>
 
-      <Field id="booking-name" label="Name" error={errors.name}>
+      <Field id="booking-name" label={t.name} error={errors.name}>
         <input
           type="text"
           autoComplete="name"
@@ -97,7 +107,7 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         />
       </Field>
 
-      <Field id="booking-phone" label="Phone number" hint="10-digit mobile number" error={errors.phone}>
+      <Field id="booking-phone" label={t.phone} hint={t.phoneHint} error={errors.phone}>
         <input
           type="tel"
           inputMode="tel"
@@ -108,7 +118,7 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         />
       </Field>
 
-      <Field id="booking-rooms" label="Number of rooms" hint={`1 to ${maxRooms}`} error={errors.rooms}>
+      <Field id="booking-rooms" label={t.rooms} hint={t.roomsHint(maxRooms)} error={errors.rooms}>
         <input
           type="number"
           inputMode="numeric"
@@ -121,14 +131,17 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         />
       </Field>
 
-      {submitError && (
-        <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
-          Booking failed. {submitError}
-        </p>
-      )}
+      {/* Always rendered, so the failure is announced reliably when it appears. */}
+      <div role="alert">
+        {submitError && (
+          <p className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
+            {t.bookingFailed} {errorMessage(submitError.error, t)}
+          </p>
+        )}
+      </div>
 
       {!canSubmit && (
-        <p className="text-sm font-medium text-red-700">This room type can't be booked any more.</p>
+        <p className="text-sm font-medium text-red-700">{t.roomNoLongerBookable}</p>
       )}
 
       <button
@@ -136,7 +149,7 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         disabled={isBooking || !canSubmit}
         className="rounded bg-orange-700 px-4 py-2 font-semibold text-white hover:bg-orange-800 disabled:cursor-not-allowed disabled:bg-orange-400"
       >
-        {isBooking ? 'Booking…' : 'Book'}
+        {isBooking ? t.booking : t.book}
       </button>
     </form>
   )

@@ -1,23 +1,40 @@
 import type { SelectHTMLAttributes } from 'react'
 
+interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+  /** `light` for the page, `dark` for the orange header. */
+  tone?: 'light' | 'dark'
+}
+
+const TONES = {
+  light: {
+    select:
+      'w-full border-gray-400 bg-white py-2 text-gray-900 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-600',
+    chevron: 'text-gray-600',
+  },
+  dark: {
+    // The open option list stays dark-on-white on every platform.
+    select: 'border-white/70 bg-orange-900 py-1 text-white [&>option]:bg-white [&>option]:text-gray-900',
+    chevron: 'text-white',
+  },
+} as const
+
 /**
  * Native <select> (keeps keyboard and screen reader support) with the browser's
- * arrow replaced by a consistent chevron that has room on the right.
+ * arrow replaced by one consistent chevron, used for every dropdown in the app.
+ * Focus uses the app-wide :focus-visible outline from index.css.
  */
-export function Select({ className = '', children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+export function Select({ tone = 'light', className = '', children, ...props }: SelectProps) {
+  const styles = TONES[tone]
   return (
-    <div className="relative mt-1">
-      <select
-        {...props}
-        className={`block w-full appearance-none rounded border border-gray-400 bg-white py-2 pr-10 pl-3 focus:border-orange-700 focus:ring-2 focus:ring-orange-700 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-600 ${className}`}
-      >
+    <div className={`relative ${tone === 'light' ? 'w-full' : 'inline-block'} ${className}`}>
+      <select {...props} className={`block appearance-none rounded border pr-10 pl-3 ${styles.select}`}>
         {children}
       </select>
       <svg
         aria-hidden="true"
         viewBox="0 0 20 20"
         fill="currentColor"
-        className="pointer-events-none absolute top-1/2 right-3 h-5 w-5 -translate-y-1/2 text-gray-600"
+        className={`pointer-events-none absolute top-1/2 right-3 h-5 w-5 -translate-y-1/2 ${styles.chevron}`}
       >
         <path
           fillRule="evenodd"

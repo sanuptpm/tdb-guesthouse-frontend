@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+/* A clearly visible keyboard focus indicator everywhere (WCAG 2.4.7 / 2.4.11). */
+:focus-visible {
+  outline: 3px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
+/* On the dark orange header a dark outline would not show; use white there. */
+header :focus-visible {
+  outline-color: #ffffff;
+}

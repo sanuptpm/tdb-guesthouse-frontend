@@ -1,3 +1,5 @@
+import { en, type Messages } from '../i18n/en'
+
 export const MAX_ROOMS_PER_BOOKING = 10
 export const NAME_MIN_LENGTH = 2
 export const NAME_MAX_LENGTH = 60
@@ -33,31 +35,36 @@ export interface BookingFormValues {
 
 export type BookingFormErrors = Partial<Record<keyof BookingFormValues, string>>
 
-export function validateBookingForm(values: BookingFormValues, remainingRooms: number): BookingFormErrors {
+/** Validate the booking form. Messages are in the given language (English by default). */
+export function validateBookingForm(
+  values: BookingFormValues,
+  remainingRooms: number,
+  t: Messages = en,
+): BookingFormErrors {
   const errors: BookingFormErrors = {}
 
   if (!values.name.trim()) {
-    errors.name = 'Enter your name.'
+    errors.name = t.nameRequired
   } else if (!isValidName(values.name)) {
-    errors.name = `Name must be ${NAME_MIN_LENGTH}–${NAME_MAX_LENGTH} characters.`
+    errors.name = t.nameLength(NAME_MIN_LENGTH, NAME_MAX_LENGTH)
   }
 
   if (!values.phone.trim()) {
-    errors.phone = 'Enter your phone number.'
+    errors.phone = t.phoneRequired
   } else if (!isValidPhone(values.phone)) {
-    errors.phone = 'Enter a valid 10-digit Indian mobile number.'
+    errors.phone = t.phoneInvalid
   }
 
   const max = maxBookableRooms(remainingRooms)
   const rooms = Number(values.rooms)
   if (!values.rooms.trim()) {
-    errors.rooms = 'Enter the number of rooms.'
+    errors.rooms = t.roomsRequired
   } else if (!Number.isInteger(rooms) || rooms < 1) {
-    errors.rooms = 'Enter a whole number of at least 1.'
+    errors.rooms = t.roomsWholeNumber
   } else if (rooms > remainingRooms) {
-    errors.rooms = `Only ${remainingRooms} ${remainingRooms === 1 ? 'room is' : 'rooms are'} left.`
+    errors.rooms = t.roomsOnlyLeft(remainingRooms)
   } else if (rooms > max) {
-    errors.rooms = `You can book at most ${max} rooms at a time.`
+    errors.rooms = t.roomsMax(max)
   }
 
   return errors
