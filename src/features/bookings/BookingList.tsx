@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { BookingSummary } from '../../api'
+import { isCheckInPassed } from '../../api/time'
 import { errorMessage, formatCheckInTime, formatNight } from '../../lib/format'
+import { useNow } from '../../lib/useNow'
 import { useCancelBookingMutation } from '../../store/apiSlice'
 
 interface BookingListProps {
@@ -10,22 +12,24 @@ interface BookingListProps {
 }
 
 export function BookingList({ bookings, phone }: BookingListProps) {
+  const now = useNow()
   return (
     <ul className="space-y-3">
       {bookings.map((booking) => (
         <li key={booking.id}>
-          <BookingItem booking={booking} phone={phone} />
+          <BookingItem booking={booking} phone={phone} now={now} />
         </li>
       ))}
     </ul>
   )
 }
 
-function BookingItem({ booking, phone }: { booking: BookingSummary; phone: string }) {
+function BookingItem({ booking, phone, now }: { booking: BookingSummary; phone: string; now: Date }) {
   const [confirming, setConfirming] = useState(false)
   const [cancelError, setCancelError] = useState<string | null>(null)
   const [cancelBooking] = useCancelBookingMutation()
   const headingId = `booking-${booking.id}`
+  const checkInPassed = isCheckInPassed(booking.date, booking.checkInTime, now)
 
   async function confirmCancel() {
     setConfirming(false)
@@ -67,7 +71,14 @@ function BookingItem({ booking, phone }: { booking: BookingSummary; phone: strin
         </p>
       )}
 
-      {booking.status === 'confirmed' && (
+      {booking.status === 'confirmed' && checkInPassed && (
+        <p className="mt-3 text-sm font-medium text-gray-800">
+          Can't be cancelled: check-in time ({formatCheckInTime(booking.date, booking.checkInTime)},{' '}
+          {formatNight(booking.date)}) has passed.
+        </p>
+      )}
+
+      {booking.status === 'confirmed' && !checkInPassed && (
         <div className="mt-3">
           {confirming ? (
             <div role="group" aria-label="Confirm cancellation" className="flex flex-wrap items-center gap-2">
