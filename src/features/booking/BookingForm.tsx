@@ -30,20 +30,20 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
   // Set synchronously on submit. `isBooking` only updates after a re-render, so a
   // second tap in the same moment would get past a check on state alone.
   const inFlight = useRef(false)
-  // One key per booking attempt. Kept across retries so the server can recognise a
-  // retry of a request that already reached it; replaced once the details change.
-  const attemptKey = useRef<string | null>(null)
-  // True after a failed submit whose key is kept. Its retry must stay possible even
-  // if refreshed availability now looks too low: the first request may have
-  // succeeded, and those missing rooms may be the devotee's own booking.
-  const [canRetry, setCanRetry] = useState(false)
-  const canSubmit = bookable || canRetry
+  // Idempotency key of each failed attempt, by its booking details. Submitting the same
+  // details again reuses the key, so if the failed request actually reached the server
+  // it returns that booking instead of booking twice. Matching on the details (not
+  // clearing on every edit) keeps "edit a field, then change it back" a safe retry.
+  const [failedAttemptKeys, setFailedAttemptKeys] = useState<Record<string, string>>({})
+  const details = bookingDetails(room, values)
+  const retryKey = failedAttemptKeys[details]
+  // A retry must stay possible even if refreshed availability now looks too low:
+  // the missing rooms may be the devotee's own booking from the failed attempt.
+  const canSubmit = bookable || retryKey !== undefined
   const maxRooms = maxBookableRooms(room.remainingRooms)
 
   function update(field: keyof BookingFormValues, value: string) {
     setValues((prev) => ({ ...prev, [field]: value }))
-    attemptKey.current = null
-    setCanRetry(false)
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -51,12 +51,14 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
     if (inFlight.current || !canSubmit) return
     setSubmitError(null)
     // On a retry the server checks availability (and recognises the key), not the client.
-    const retrying = attemptKey.current !== null
-    const validationErrors = validateBookingForm(values, retrying ? Number.POSITIVE_INFINITY : room.remainingRooms)
+    const validationErrors = validateBookingForm(
+      values,
+      retryKey !== undefined ? Number.POSITIVE_INFINITY : room.remainingRooms,
+    )
     setErrors(validationErrors)
     if (Object.keys(validationErrors).length > 0) return
 
-    attemptKey.current ??= crypto.randomUUID()
+    const idempotencyKey = retryKey ?? crypto.randomUUID()
     inFlight.current = true
     try {
       const booking = await createBooking({
@@ -66,16 +68,15 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
         name: values.name.trim(),
         phone: normalizePhone(values.phone),
         rooms: Number(values.rooms),
-        idempotencyKey: attemptKey.current,
+        idempotencyKey,
       }).unwrap()
-      attemptKey.current = null
-      setCanRetry(false)
+      setFailedAttemptKeys({})
       setValues(EMPTY_VALUES)
       onBooked(booking)
     } catch (error) {
-      // Keep what the devotee typed (and the attempt key) so they can try again.
+      // Keep what the devotee typed, and the key for these details, so they can try again.
       setSubmitError(errorMessage(error))
-      setCanRetry(true)
+      setFailedAttemptKeys((prev) => ({ ...prev, [details]: idempotencyKey }))
     } finally {
       inFlight.current = false
     }
@@ -139,6 +140,18 @@ export function BookingForm({ room, bookable, onBooked }: BookingFormProps) {
       </button>
     </form>
   )
+}
+
+/** The booking a submit would request, normalised the way the server stores it. */
+function bookingDetails(room: RoomType, values: BookingFormValues): string {
+  return JSON.stringify([
+    room.guestHouseId,
+    room.id,
+    room.date,
+    values.name.trim(),
+    normalizePhone(values.phone),
+    Number(values.rooms),
+  ])
 }
 
 interface FieldProps {

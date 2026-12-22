@@ -112,4 +112,42 @@ describe('Safe submit', () => {
     expect(await screen.findByText(/booking confirmed/i)).toBeInTheDocument()
     expect(await getBookings(PHONE)).toHaveLength(1)
   })
+
+  it('editing a field and changing it back is still a retry, not a new booking', async () => {
+    const user = userEvent.setup()
+    await openFilledForm(user, '2')
+
+    configureApi({ failureRate: 1, lostResponseShare: 1 })
+    await user.click(screen.getByRole('button', { name: 'Book' }))
+    expect(await screen.findByText(/booking failed/i)).toBeInTheDocument()
+
+    // The devotee fiddles with the name, ending with the same value.
+    await user.type(screen.getByLabelText('Name'), 'x')
+    await user.type(screen.getByLabelText('Name'), '{Backspace}')
+    expect(screen.getByLabelText('Name')).toHaveValue('Arjun Menon')
+
+    configureApi({ failureRate: 0 })
+    await user.click(screen.getByRole('button', { name: 'Book' }))
+
+    expect(await screen.findByText(/booking confirmed/i)).toBeInTheDocument()
+    expect(await getBookings(PHONE)).toHaveLength(1)
+  })
+
+  it('changing the details after a failure books them as a new booking', async () => {
+    const user = userEvent.setup()
+    await openFilledForm(user, '2')
+
+    configureApi({ failureRate: 1, lostResponseShare: 1 })
+    await user.click(screen.getByRole('button', { name: 'Book' }))
+    expect(await screen.findByText(/booking failed/i)).toBeInTheDocument()
+
+    await user.clear(screen.getByLabelText('Number of rooms'))
+    await user.type(screen.getByLabelText('Number of rooms'), '1')
+    configureApi({ failureRate: 0 })
+    await user.click(screen.getByRole('button', { name: 'Book' }))
+
+    expect(await screen.findByText(/booking confirmed/i)).toBeInTheDocument()
+    expect((await getBookings(PHONE)).map((b) => b.rooms)).toEqual([2, 1])
+  })
 })
+
