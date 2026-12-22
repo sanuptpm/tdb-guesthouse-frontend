@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useT } from '@/shared/i18n'
-import { Spinner } from '@/shared/ui/Spinner'
+import { LoadingPlaceholder } from '@/shared/ui/Skeleton'
 import { errorMessage } from '@/shared/lib/format'
 import { isValidPhone, normalizePhone } from '@/shared/lib/validation'
 import { useFocusAfterPageChange } from '@/shared/lib/useFocusAfterPageChange'
@@ -8,6 +8,7 @@ import { useShownPage } from '@/shared/lib/useShownPage'
 import { Pagination } from '@/shared/ui/Pagination'
 import { BOOKINGS_PAGE_SIZE, useGetBookingsQuery } from '../api'
 import { BookingList } from './BookingList'
+import { BookingListSkeleton } from './BookingListSkeleton'
 
 export function MyBookings() {
   const t = useT()
@@ -107,7 +108,13 @@ function BookingResults({ phone }: { phone: string }) {
       </div>
     )
   }
-  if (!shown) return <Spinner label={t('loadingBookings')} />
+  if (!shown) {
+    return (
+      <LoadingPlaceholder label={t('loadingBookings')}>
+        <BookingListSkeleton />
+      </LoadingPlaceholder>
+    )
+  }
   if (shown.total === 0) {
     return (
       <p className="rounded-2xl border-2 border-dashed border-stone-300 p-8 text-center text-stone-600">

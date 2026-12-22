@@ -95,7 +95,7 @@ src/
     i18n/               react-i18next set-up, English/Malayalam resources, language state
     lib/                IST time, formatting, phone/name rules, hooks
     store/              typed Redux hooks
-    ui/                 Select, Spinner, Pagination, ErrorBoundary, SectionErrorFallback
+    ui/                 Select, Skeleton, Pagination, ErrorBoundary, SectionErrorFallback
   test/                 test set-up and render helper
 ```
 
@@ -144,3 +144,6 @@ Added after the five problems:
 - [Feature-based architecture (#10)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/10)
 - [Pagination (#11)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/11)
 - [Error boundaries (#12)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/12)
+- [Stop paginated lists blinking (#13)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/13)
+- [Input placeholders and lookup form alignment (#14)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/14)
+- [Loading skeletons (#15)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/15)
