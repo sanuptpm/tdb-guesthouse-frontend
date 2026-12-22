@@ -1,4 +1,14 @@
-import { configureApi, createBooking, getBookings, getGuestHouses, getRooms, roomTypeId, SEED_NIGHTS } from '.'
+import {
+  configureApi,
+  createBooking,
+  getAnnouncements,
+  getBookings,
+  getGuestHouseInfo,
+  getGuestHouses,
+  getRooms,
+  roomTypeId,
+  SEED_NIGHTS,
+} from '.'
 import { db } from './db'
 import { upcomingNights } from './time'
 import type { BookingRequest } from './types'
@@ -140,5 +150,37 @@ describe('createBooking idempotency', () => {
 
   it('requires a key', async () => {
     await expect(createBooking(request({ idempotencyKey: '' }))).rejects.toMatchObject({ code: 'VALIDATION' })
+  })
+})
+
+describe('published content', () => {
+  it('returns information for every guest house, with facilities for every room type', async () => {
+    for (const house of await getGuestHouses()) {
+      const info = await getGuestHouseInfo(house.id)
+      expect(info.guestHouseId).toBe(house.id)
+      expect(info.darshanTimings.length).toBeGreaterThan(0)
+      const typeKeys = (await getRooms(house.id, nights[1])).map((room) => room.typeKey)
+      expect(info.roomFacilities.map((f) => f.typeKey).sort()).toEqual(typeKeys.sort())
+    }
+  })
+
+  it('rejects an unknown guest house with NOT_FOUND', async () => {
+    await expect(getGuestHouseInfo('nowhere')).rejects.toMatchObject({ code: 'NOT_FOUND' })
+  })
+
+  it('returns announcements newest first, in English and Malayalam', async () => {
+    const notices = await getAnnouncements()
+    const dates = notices.map((n) => n.publishedOn)
+    expect(dates).toEqual([...dates].sort().reverse())
+    for (const notice of notices) {
+      expect(notice.title.en).not.toBe('')
+      expect(notice.title.ml).not.toBe('')
+    }
+  })
+
+  it('fails at the configured rate like every other call', async () => {
+    configureApi({ failureRate: 1 })
+    await expect(getAnnouncements()).rejects.toMatchObject({ code: 'NETWORK' })
+    await expect(getGuestHouseInfo('pamba')).rejects.toMatchObject({ code: 'NETWORK' })
   })
 })

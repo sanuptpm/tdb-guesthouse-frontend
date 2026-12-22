@@ -39,6 +39,25 @@ export const en = {
   fullyBooked: 'Fully booked',
   checkInPassed: 'Check-in time has passed',
 
+  sleeps: (count: number) => (count === 1 ? 'Sleeps 1' : `Sleeps ${count}`),
+
+  // Published information
+  notices: 'Notices',
+  noticeImportant: 'Important',
+  noticeForAll: 'All guest houses',
+  publishedOn: (date: string) => `Published ${date}`,
+  loadingNotices: 'Loading notices…',
+  loadNoticesFailed: "Couldn't load notices.",
+  noNotices: 'No notices right now.',
+  aboutGuestHouse: (guestHouse: string) => `About ${guestHouse}`,
+  loadingInfo: 'Loading guest house information…',
+  loadInfoFailed: "Couldn't load guest house information.",
+  distanceToTemple: 'Distance to temple',
+  darshanTimings: 'Darshan timings (IST)',
+  timeRange: (opens: string, closes: string) => `${opens} – ${closes}`,
+  dressCode: 'Dress code',
+  houseRules: 'House rules',
+
   // Booking form and result
   bookRoomType: (roomType: string) => `Book ${roomType}`,
   name: 'Name',

@@ -26,7 +26,7 @@ function App() {
         {t.skipToContent}
       </a>
       <header className="bg-gradient-to-r from-maroon-900 via-maroon-800 to-saffron-600 text-white shadow-md">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 pt-5">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-5">
           <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
@@ -42,7 +42,7 @@ function App() {
           </div>
           <LanguageSwitch />
         </div>
-        <nav aria-label={t.mainNav} className="mx-auto mt-4 max-w-4xl px-4">
+        <nav aria-label={t.mainNav} className="mx-auto mt-4 max-w-6xl px-4">
           <ul className="flex flex-wrap gap-1">
             <li>
               <NavLink to="/" end className={navLinkClass}>
@@ -57,7 +57,7 @@ function App() {
           </ul>
         </nav>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-4 py-8">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8">
         <Routes>
           <Route path="/" element={<RoomSearch />} />
           <Route path="/bookings" element={<MyBookings />} />

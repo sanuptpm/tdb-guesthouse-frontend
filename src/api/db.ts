@@ -1,5 +1,5 @@
 import { createSeedDb } from './seed'
-import type { Booking, GuestHouse, RoomType } from './types'
+import type { Announcement, Booking, GuestHouse, GuestHouseInfo, RoomType } from './types'
 
 /** The in-memory "server" data. Only the mock API reads or writes it. */
 export interface Db {
@@ -9,6 +9,9 @@ export interface Db {
   nextBookingNumber: number
   /** idempotencyKey → booking id, for bookings already created. */
   bookingIdsByIdempotencyKey: Record<string, string>
+  /** Published content. */
+  guestHouseInfo: GuestHouseInfo[]
+  announcements: Announcement[]
 }
 
 export let db: Db = createSeedDb()

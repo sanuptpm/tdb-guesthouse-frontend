@@ -20,6 +20,11 @@ export function formatCheckInTime(date: string, checkInTime: string, locale = 'e
   }).format(checkInInstant(date, checkInTime))
 }
 
+/** IST clock time 'HH:mm' (not tied to a night) → e.g. '4:00 am'. */
+export function formatClockTime(time: string, locale = 'en-IN'): string {
+  return formatCheckInTime('2000-01-01', time, locale)
+}
+
 /** User-facing message for an RTK Query error, in the chosen language. */
 export function errorMessage(error: unknown, t: Messages): string {
   if (error && typeof error === 'object' && 'code' in error && typeof error.code === 'string' && error.code in t.errors) {

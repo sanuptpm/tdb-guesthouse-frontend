@@ -25,6 +25,7 @@ function room(guestHouseId: string, name: string): RoomType {
     checkInTime: '14:00',
     totalRooms: 10,
     remainingRooms: 5,
+    typeKey: 'double',
   }
 }
 

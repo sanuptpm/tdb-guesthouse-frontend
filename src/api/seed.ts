@@ -1,4 +1,5 @@
 import type { Db } from './db'
+import { createAnnouncements, GUEST_HOUSE_INFO } from './content'
 import { addDays, toIstDate, toIstTime, upcomingNights } from './time'
 import type { Booking, GuestHouse, RoomType } from './types'
 
@@ -57,6 +58,7 @@ export function createSeedDb(now: Date = new Date()): Db {
           id: roomTypeId(house.id, date, template.key),
           guestHouseId: house.id,
           date,
+          typeKey: template.key,
           name: template.name,
           checkInTime,
           totalRooms: template.totalRooms,
@@ -98,5 +100,7 @@ export function createSeedDb(now: Date = new Date()): Db {
     bookings,
     nextBookingNumber: bookings.length + 1,
     bookingIdsByIdempotencyKey: {},
+    guestHouseInfo: structuredClone(GUEST_HOUSE_INFO),
+    announcements: createAnnouncements(today),
   }
 }

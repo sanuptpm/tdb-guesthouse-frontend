@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import type { LocalizedText } from '../api'
 import { useAppSelector } from '../store/hooks'
 import { LANGUAGE_STORAGE_KEY, type Language } from '../store/settingsSlice'
 import { en, type Messages } from './en'
@@ -11,6 +12,12 @@ export const messages: Record<Language, Messages> = { en, ml }
 /** Interface text in the devotee's chosen language. */
 export function useT(): Messages {
   return messages[useAppSelector((state) => state.settings.language)]
+}
+
+/** Picks the chosen language from published (server) text. */
+export function useLocalized(): (text: LocalizedText) => string {
+  const language = useAppSelector((state) => state.settings.language)
+  return (text) => text[language]
 }
 
 /**
