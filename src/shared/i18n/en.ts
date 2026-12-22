@@ -80,6 +80,10 @@ export const en = {
   name: 'Name',
   phone: 'Phone number',
   phoneHint: '10-digit mobile number',
+  // Placeholders: an example of what to type. Never the only label (they vanish on typing).
+  namePlaceholder: 'e.g. Arjun Menon',
+  phonePlaceholder: 'e.g. 98765 43210',
+  roomsPlaceholder: 'e.g. 2',
   rooms: 'Number of rooms',
   roomsHint: '1 to {{max}}',
   book: 'Book',

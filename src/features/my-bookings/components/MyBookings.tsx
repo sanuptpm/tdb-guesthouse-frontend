@@ -37,41 +37,46 @@ export function MyBookings() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="flex flex-wrap items-end gap-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"
+        className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"
       >
-        <h2 id="my-bookings-heading" className="w-full text-xl font-bold text-maroon-800">
+        <h2 id="my-bookings-heading" className="text-xl font-bold text-maroon-800">
           {t('myBookings')}
         </h2>
-        <div className="grow">
+        <div>
           <label htmlFor="lookup-phone" className="text-sm font-semibold text-stone-700">
             {t('phone')}
           </label>
           <span id="lookup-phone-hint" className="block text-xs text-stone-600">
             {t('lookupPhoneHint')}
           </span>
-          <input
-            id="lookup-phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            value={phoneInput}
-            onChange={(e) => setPhoneInput(e.target.value)}
-            aria-invalid={phoneInvalid}
-            aria-describedby={phoneInvalid ? 'lookup-phone-hint lookup-phone-error' : 'lookup-phone-hint'}
-            className="mt-1 block w-full rounded-lg border border-stone-300 px-3 py-2.5 shadow-sm hover:border-maroon-700 aria-[invalid=true]:border-red-600 aria-[invalid=true]:bg-red-50"
-          />
+          {/* Input and button share a row of their own, with the error below it,
+              so the button stays level with the input when the error appears. */}
+          <div className="mt-1 flex flex-col gap-3 sm:flex-row">
+            <input
+              id="lookup-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder={t('phonePlaceholder')}
+              value={phoneInput}
+              onChange={(e) => setPhoneInput(e.target.value)}
+              aria-invalid={phoneInvalid}
+              aria-describedby={phoneInvalid ? 'lookup-phone-hint lookup-phone-error' : 'lookup-phone-hint'}
+              className="block w-full min-w-0 flex-1 rounded-lg border border-stone-300 px-3 py-2.5 shadow-sm placeholder:text-stone-500 hover:border-maroon-700 aria-[invalid=true]:border-red-600 aria-[invalid=true]:bg-red-50"
+            />
+            <button
+              type="submit"
+              className="shrink-0 rounded-lg bg-maroon-700 px-6 py-2.5 font-semibold text-white shadow hover:bg-maroon-800"
+            >
+              {t('showBookings')}
+            </button>
+          </div>
           {phoneInvalid && (
             <span id="lookup-phone-error" className="mt-1 block text-sm text-red-700">
               {t('phoneInvalid')}
             </span>
           )}
         </div>
-        <button
-          type="submit"
-          className="rounded-lg bg-maroon-700 px-6 py-2.5 font-semibold text-white shadow hover:bg-maroon-800"
-        >
-          {t('showBookings')}
-        </button>
       </form>
 
       {phone !== null && <BookingResults key={lookup} phone={phone} />}
