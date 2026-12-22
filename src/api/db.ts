@@ -1,3 +1,4 @@
+import { createSeedDb } from './seed'
 import type { Booking, GuestHouse, RoomType } from './types'
 
 /** The in-memory "server" data. Only the mock API reads or writes it. */
@@ -8,13 +9,9 @@ export interface Db {
   nextBookingNumber: number
 }
 
-function emptyDb(): Db {
-  return { guestHouses: [], rooms: [], bookings: [], nextBookingNumber: 1 }
-}
+export let db: Db = createSeedDb()
 
-export let db: Db = emptyDb()
-
-/** Replace all data, e.g. between tests. */
-export function resetDb(data: Db = emptyDb()): void {
+/** Replace all data with a fresh seed (or the given data), e.g. between tests. */
+export function resetDb(data: Db = createSeedDb()): void {
   db = data
 }
