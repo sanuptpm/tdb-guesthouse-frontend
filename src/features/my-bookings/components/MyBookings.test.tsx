@@ -24,6 +24,38 @@ async function ettumanoorDoubleLeft() {
 }
 
 describe('MyBookings', () => {
+  it('keeps the current page on screen while the next one loads, instead of blinking', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<MyBookings />)
+    await lookUp(user, SEED_PHONE)
+    await screen.findByText('Showing 1–3 of 5')
+
+    configureApi({ minDelayMs: 1000, maxDelayMs: 1000 })
+    await user.click(screen.getByRole('button', { name: 'Page 2' }))
+
+    // Still the old page, marked busy, and no loading message in its place.
+    expect(screen.getByText('Showing 1–3 of 5').parentElement).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getAllByRole('article')).toHaveLength(3)
+    expect(screen.queryByText('Loading bookings…')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page')
+
+    expect(await screen.findByText('Showing 4–5 of 5', {}, { timeout: 2000 })).toHaveFocus()
+    expect(screen.getByText('Showing 4–5 of 5').parentElement).toHaveAttribute('aria-busy', 'false')
+  })
+
+  it("never shows the previous lookup's bookings while a new lookup loads", async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<MyBookings />)
+    await lookUp(user, SEED_PHONE)
+    await screen.findByText('Showing 1–3 of 5')
+
+    configureApi({ minDelayMs: 1000, maxDelayMs: 1000 })
+    await user.clear(screen.getByLabelText('Phone number'))
+    await lookUp(user, '9123456789')
+    expect(screen.queryAllByRole('article')).toHaveLength(0)
+    expect(screen.getByText('Loading bookings…')).toBeInTheDocument()
+  })
+
   it('pages through bookings and can cancel one on a later page', async () => {
     const user = userEvent.setup()
     renderWithProviders(<MyBookings />)

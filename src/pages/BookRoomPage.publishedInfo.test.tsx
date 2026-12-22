@@ -1,5 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
+import { configureApi } from '@/api'
 import { db } from '@/api/db'
 import { upcomingNights } from '@/shared/lib/time'
 import { setLanguage } from '@/shared/i18n/settingsSlice'
@@ -23,6 +24,19 @@ describe('Published room and temple information', () => {
     expect(await within(notices).findByRole('heading', { name: 'Heavy rush expected at Pamba' })).toBeInTheDocument()
     expect(within(notices).getByText('Important')).toBeInTheDocument()
     expect(within(notices).getByText('Showing 1–3 of 7')).toBeInTheDocument()
+  })
+
+  it('keeps the current notices on screen while the next page loads', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<BookRoomPage />)
+    const notices = screen.getByRole('region', { name: 'Notices' })
+    await within(notices).findByText('Showing 1–3 of 7')
+
+    configureApi({ minDelayMs: 1000, maxDelayMs: 1000 })
+    await user.click(within(notices).getByRole('button', { name: 'Next' }))
+    expect(within(notices).getByText('Showing 1–3 of 7')).toBeInTheDocument()
+    expect(within(notices).queryByText('Loading notices…')).not.toBeInTheDocument()
+    expect(await within(notices).findByText('Showing 4–6 of 7', {}, { timeout: 2000 })).toBeInTheDocument()
   })
 
   it('pages through notices and moves focus to the top of the new page', async () => {

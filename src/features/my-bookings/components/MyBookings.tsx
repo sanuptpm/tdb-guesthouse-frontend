@@ -4,6 +4,7 @@ import { Spinner } from '@/shared/ui/Spinner'
 import { errorMessage } from '@/shared/lib/format'
 import { isValidPhone, normalizePhone } from '@/shared/lib/validation'
 import { useFocusAfterPageChange } from '@/shared/lib/useFocusAfterPageChange'
+import { useShownPage } from '@/shared/lib/useShownPage'
 import { Pagination } from '@/shared/ui/Pagination'
 import { BOOKINGS_PAGE_SIZE, useGetBookingsQuery } from '../api'
 import { BookingList } from './BookingList'
@@ -16,12 +17,8 @@ export function MyBookings() {
   // devotee's phone number does not end up in browser history or shared links.
   const [phone, setPhone] = useState<string | null>(null)
 
-  const [page, setPage] = useState(1)
-  const listArgs = { phone: phone ?? '', page, pageSize: BOOKINGS_PAGE_SIZE }
-  const bookings = useGetBookingsQuery(listArgs, { skip: phone === null })
-  // `currentData` is only ever the page asked for, never the previous one while it loads.
-  const shown = bookings.currentData
-  const { ref: summaryRef, pageChanged } = useFocusAfterPageChange<HTMLParagraphElement>(shown)
+  // Counts lookups: each one renders fresh results (page 1, nothing from the last lookup).
+  const [lookup, setLookup] = useState(0)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -32,7 +29,7 @@ export function MyBookings() {
     }
     setPhoneInvalid(false)
     setPhone(normalizePhone(phoneInput))
-    setPage(1) // a new lookup starts on the first page
+    setLookup((n) => n + 1)
   }
 
   return (
@@ -77,41 +74,63 @@ export function MyBookings() {
         </button>
       </form>
 
-      {phone === null ? null : bookings.isError ? (
-        <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-red-800">
-          {t('loadBookingsFailed')} {errorMessage(bookings.error, t)}{' '}
-          <button type="button" className="font-medium underline" onClick={() => bookings.refetch()}>
-            {t('retry')}
-          </button>
-        </div>
-      ) : !shown ? (
-        <Spinner label={t('loadingBookings')} />
-      ) : shown.total === 0 ? (
-        <p className="rounded-2xl border-2 border-dashed border-stone-300 p-8 text-center text-stone-600">
-          {t('noBookings')}
-        </p>
-      ) : (
-        <div className="space-y-4">
-          <p ref={summaryRef} tabIndex={-1} className="text-sm font-medium text-stone-700">
-            {t('showingRange', {
-              from: (shown.page - 1) * shown.pageSize + 1,
-              to: (shown.page - 1) * shown.pageSize + shown.items.length,
-              total: shown.total,
-            })}
-          </p>
-          {/* The page actually returned, so a page past the end shows as the last page. */}
-          <BookingList bookings={shown.items} listArgs={{ ...listArgs, page: shown.page }} />
-          <Pagination
-            page={shown.page}
-            pageCount={Math.ceil(shown.total / shown.pageSize)}
-            label={t('bookingPages')}
-            onPageChange={(next) => {
-              pageChanged()
-              setPage(next)
-            }}
-          />
-        </div>
-      )}
+      {phone !== null && <BookingResults key={lookup} phone={phone} />}
     </section>
+  )
+}
+
+/**
+ * One lookup's bookings, a page at a time. Keyed per lookup by MyBookings, so a
+ * new lookup never shows the previous one's bookings, while a page change keeps
+ * the current page on screen until the next one arrives.
+ */
+function BookingResults({ phone }: { phone: string }) {
+  const t = useT()
+  const [page, setPage] = useState(1)
+  const listArgs = { phone, page, pageSize: BOOKINGS_PAGE_SIZE }
+  const bookings = useGetBookingsQuery(listArgs)
+  const { shown, changingPage } = useShownPage(bookings)
+  const { ref: summaryRef, pageChanged } = useFocusAfterPageChange<HTMLParagraphElement>(shown)
+
+  if (bookings.isError) {
+    return (
+      <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-red-800">
+        {t('loadBookingsFailed')} {errorMessage(bookings.error, t)}{' '}
+        <button type="button" className="font-medium underline" onClick={() => bookings.refetch()}>
+          {t('retry')}
+        </button>
+      </div>
+    )
+  }
+  if (!shown) return <Spinner label={t('loadingBookings')} />
+  if (shown.total === 0) {
+    return (
+      <p className="rounded-2xl border-2 border-dashed border-stone-300 p-8 text-center text-stone-600">
+        {t('noBookings')}
+      </p>
+    )
+  }
+  return (
+    <div aria-busy={changingPage} className={`space-y-4 transition-opacity ${changingPage ? 'opacity-60' : ''}`}>
+      <p ref={summaryRef} tabIndex={-1} className="text-sm font-medium text-stone-700">
+        {t('showingRange', {
+          from: (shown.page - 1) * shown.pageSize + 1,
+          to: (shown.page - 1) * shown.pageSize + shown.items.length,
+          total: shown.total,
+        })}
+      </p>
+      {/* The page actually shown (a page past the end shows as the last page), so a
+          cancel patches the cached copy that is on screen. */}
+      <BookingList bookings={shown.items} listArgs={{ ...listArgs, page: shown.page }} />
+      <Pagination
+        page={changingPage ? page : shown.page}
+        pageCount={Math.ceil(shown.total / shown.pageSize)}
+        label={t('bookingPages')}
+        onPageChange={(next) => {
+          pageChanged()
+          setPage(next)
+        }}
+      />
+    </div>
   )
 }
