@@ -1,10 +1,10 @@
 import { screen } from '@testing-library/react'
 import App from './App'
-import { renderWithStore } from './test/render'
+import { renderWithProviders } from './test/render'
 
 describe('App', () => {
   it('renders the app heading', () => {
-    renderWithStore(<App />)
+    renderWithProviders(<App />)
     expect(screen.getByRole('heading', { name: /tdb guest house booking/i })).toBeInTheDocument()
   })
 })

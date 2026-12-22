@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import type { Booking } from '../../api'
 import { upcomingNights } from '../../api/time'
 import { Select } from '../../components/Select'
@@ -11,8 +12,11 @@ import { RoomList } from './RoomList'
 
 export function RoomSearch() {
   const nights = useMemo(() => upcomingNights(BOOKING_WINDOW_NIGHTS), [])
-  const [guestHouseId, setGuestHouseId] = useState('')
-  const [date, setDate] = useState(nights[0])
+  // The URL is the single source of truth for the selection, so it survives a
+  // refresh and can be shared: /?house=sannidhanam&night=2026-12-27
+  const [searchParams, setSearchParams] = useSearchParams()
+  const guestHouseId = searchParams.get('house') ?? ''
+  const date = searchParams.get('night') ?? nights[0]
   const [selectedRoomTypeId, setSelectedRoomTypeId] = useState<string | null>(null)
   const [lastBooking, setLastBooking] = useState<Booking | null>(null)
   const now = useNow()
@@ -25,14 +29,22 @@ export function RoomSearch() {
   const canBookSelected = selectedRoom !== undefined && roomAvailability(selectedRoom, now) === 'available'
   const houseName = guestHouses.data?.find((h) => h.id === guestHouseId)?.name ?? ''
 
+  /** Write the selection to the URL. This pushes a history entry, so Back returns to the previous one. */
+  function select(house: string, night: string) {
+    const next = new URLSearchParams()
+    if (house) next.set('house', house)
+    next.set('night', night)
+    setSearchParams(next)
+  }
+
   function changeGuestHouse(id: string) {
-    setGuestHouseId(id)
+    select(id, date)
     setSelectedRoomTypeId(null)
     setLastBooking(null)
   }
 
   function changeNight(night: string) {
-    setDate(night)
+    select(guestHouseId, night)
     setSelectedRoomTypeId(null)
     setLastBooking(null)
   }
