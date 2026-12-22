@@ -73,7 +73,8 @@ src/
   main.tsx              entry: applies env config, renders <App /> in providers
   api/                  the mock backend (typed in-memory API, seed data, sample content)
   app/                  the app shell
-    App.tsx             header + current page, error boundary, Suspense
+    App.tsx             header + current page, page error boundary, Suspense
+    errors/             page and root error fallbacks
     routes.tsx paths.ts lazy-loaded routes and their paths
     providers.tsx       Redux store + router
     store.ts            store set-up (tests create a fresh one each)
@@ -94,7 +95,7 @@ src/
     i18n/               react-i18next set-up, English/Malayalam resources, language state
     lib/                IST time, formatting, phone/name rules, hooks
     store/              typed Redux hooks
-    ui/                 Select, Spinner, Pagination
+    ui/                 Select, Spinner, Pagination, ErrorBoundary, SectionErrorFallback
   test/                 test set-up and render helper
 ```
 
@@ -110,6 +111,15 @@ Rules, checked by `npm run lint` (`no-restricted-imports` in `.oxlintrc.json`):
 - **Pages compose features**, so features don't reach into each other's screens:
   `BookRoomPage` places the guest house information beside the room search.
 - **Pages are lazy-loaded** (`React.lazy`), so each is its own download.
+- **Errors are contained in layers**, so a bug shows a message instead of a blank screen:
+  - *root* (in `main.tsx`, around everything): a fixed English/Malayalam message and Reload, relying on
+    nothing that might have failed (no store, router or i18n);
+  - *page* (in `App.tsx`, around the routes): the header stays usable; **Try again** re-renders the page,
+    and going to another page clears the error. A page whose code failed to download says so and offers Reload;
+  - *section* (in `BookRoomPage`, around each optional sidebar panel): a crash there leaves booking working.
+
+  Every caught error goes to `shared/lib/reportError.ts`, the one place to connect a monitoring service.
+  Failed API calls are not crashes: they are handled where they happen, with a message and Retry.
 - `@/` is an alias for `src/` (tsconfig `paths` + Vite `resolve.alias`).
 
 Integration tests that cover several features sit next to the page that combines them
@@ -133,3 +143,4 @@ Added after the five problems:
 - [Switch to react-i18next (#9)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/9)
 - [Feature-based architecture (#10)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/10)
 - [Pagination (#11)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/11)
+- [Error boundaries (#12)](https://github.com/sanuptpm/tdb-guesthouse-frontend/pull/12)

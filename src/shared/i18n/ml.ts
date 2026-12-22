@@ -13,6 +13,11 @@ export const ml: Translation = {
   retry: 'വീണ്ടും ശ്രമിക്കുക',
   loadingPage: 'ലോഡ് ചെയ്യുന്നു…',
   pageCrashed: 'ഈ പേജിൽ എന്തോ പിശക് സംഭവിച്ചു.',
+  pageCrashedHint: 'വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ മുകളിലെ മെനുവിലൂടെ മറ്റൊരു പേജിലേക്ക് പോകുക.',
+  pageLoadFailed: 'ഈ പേജ് ലോഡ് ചെയ്യാനായില്ല.',
+  pageLoadFailedHint: 'ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിച്ച് പേജ് വീണ്ടും ലോഡ് ചെയ്യുക.',
+  sectionCrashed: '{{section}} കാണിക്കാനായില്ല.',
+  tryAgain: 'വീണ്ടും ശ്രമിക്കുക',
   reloadPage: 'പേജ് വീണ്ടും ലോഡ് ചെയ്യുക',
 
   previousPage: 'മുമ്പത്തേത്',

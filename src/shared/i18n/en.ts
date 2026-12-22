@@ -19,6 +19,11 @@ export const en = {
   retry: 'Retry',
   loadingPage: 'Loading…',
   pageCrashed: 'Something went wrong on this page.',
+  pageCrashedHint: 'Try again, or go to another page using the menu above.',
+  pageLoadFailed: "This page couldn't be loaded.",
+  pageLoadFailedHint: 'Check your internet connection, then reload the page.',
+  sectionCrashed: "{{section}} couldn't be shown.",
+  tryAgain: 'Try again',
   reloadPage: 'Reload the page',
 
   // Pagination
